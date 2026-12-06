@@ -195,10 +195,10 @@ function updateReg(k){
 }
 // Percentuale leggibile: "<1%" appena si trova qualcosa, 100% solo a regione completa
 const pct = (f,t) => f===t ? '100%' : f && 100*f/t < 1 ? '<1%' : Math.floor(100*f/t)+'%';
-// Ordine delle regioni: alfabetico, per percentuale o per comuni mancanti (via CSS order, senza ridisegnare)
+// Ordine delle regioni: alfabetico, per percentuale, per numero di comuni trovati («N°») o per comuni mancanti (via CSS order, senza ridisegnare)
 let regSort = 'az';
 function sortRegs(){
-  const key = { az: k=>k, pct: k=>-regCount[k]/regTot[k], miss: k=>regTot[k]-regCount[k] }[regSort];
+  const key = { az: k=>k, pct: k=>-regCount[k]/regTot[k], num: k=>-regCount[k], miss: k=>regTot[k]-regCount[k] }[regSort];
   [...REGK0].sort((a,b)=>key(a)-key(b) || a-b).forEach((k,o)=>{ const el = $('rg'+k); if(el) el.style.order = o; });
 }
 const REGK0 = D.regs.map((_,k)=>k);

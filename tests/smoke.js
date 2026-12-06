@@ -107,8 +107,9 @@ async function run(label, htmlFile, useFetch){
   const [achN, achT] = [+$('achn').textContent, +$('acht').textContent];
   const order = () => [...d.querySelectorAll('#regs > .reg')].sort((a,b) => a.style.order - b.style.order).map(e => e.querySelector('.rn').textContent);
   const sortBy = s => { d.querySelector('#regsort [data-s="' + s + '"]').click(); return order(); };
+  const numOf = n => { const e = [...d.querySelectorAll('#regs > .reg')].find(x => x.querySelector('.rn').textContent === n); return parseInt(e.querySelector('summary .c').textContent) || 0; };
   const pctOf = n => { const e = [...d.querySelectorAll('#regs > .reg')].find(x => x.querySelector('.rn').textContent === n); return parseInt(e.querySelector('.pc').textContent) || 0; };
-  const byPct = sortBy('pct'), byMiss = sortBy('miss'), byAz = sortBy('az');
+  const byPct = sortBy('pct'), byNum = sortBy('num'), byMiss = sortBy('miss'), byAz = sortBy('az');
   console.log(' side: tabs', tabs0, tabs1, '| traguardi', nDone, '+', nTodo, '=', nAll, '(', achN, '/', achT, ') | % first:', byPct[0], '| az first:', byAz[0]);
   console.log(' errors:', errors.length ? errors : 'none');
   const ok = (cond, msg) => { if (!cond) { console.error('FAIL (' + label + '): ' + msg); process.exitCode = 1; } };
@@ -122,6 +123,7 @@ async function run(label, htmlFile, useFetch){
   ok(nDone + nTodo === nAll && nAll === achT && nDone === achN && nDone > 0 && nTodo > 0, 'filtro traguardi: sbloccati + da fare = tutti');
   ok(byAz[0] === 'Abruzzo' && byAz.join() === [...byAz].sort((a,b) => a.localeCompare(b,'it')).join(), 'regioni in ordine alfabetico');
   ok(byPct.every((n,j) => j === 0 || pctOf(byPct[j-1]) >= pctOf(n)) && byMiss.length === 20, 'regioni per percentuale');
+  ok(byNum.length === 20 && byNum.every((n,j) => j === 0 || numOf(byNum[j-1]) >= numOf(n)) && numOf(byNum[0]) > 0, 'regioni per numero di comuni trovati');
   ok(before === 8, 'conteggio dopo le risposte di prova');
   ok(afterCastro === before + 2, 'omonimi: entrambi i Castro');
   ok(raf0 === '🔒' && raf1 === '⚡' && rafSaved, 'raffica: 10 comuni in pochi secondi, salvata');
