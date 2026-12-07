@@ -88,6 +88,18 @@ function fit(){ const s = Math.min(W/(bx1-bx0), H/(by1-by0)) * .95; scale = minS
 const PHONE = window.matchMedia ? matchMedia('(max-width:600px)') : null, isPhone = () => !!(PHONE && PHONE.matches);
 function fitBox(){ if(!isPhone()){ box.style.height = ''; return; } const vh = window.visualViewport ? visualViewport.height : innerHeight, top = box.getBoundingClientRect().top + (window.scrollY||0); box.style.height = Math.max(220, Math.round(vh - top - 66)) + 'px'; }
 function resize(){ fitBox(); dpr = window.devicePixelRatio||1; const pw = W, ph = H, ps = minScale; W = box.clientWidth; H = box.clientHeight; cv.width = W*dpr; cv.height = H*dpr; if(!pw){ fit(); } else { const cx = (pw/2-ox)/scale, cy = (ph/2-oy)/scale, ratio = scale/ps; fit(); scale = minScale*ratio; ox = W/2-cx*scale; oy = H/2-cy*scale; } draw(); }
+// Comuni evidenziati dal pannello dei traguardi (liste dei comuni trovati): stato separato da flash, che altri timer azzerano
+let hl = [], hlT = 0;
+function setHl(list){ if(list.join()===hl.join()) return; hl = list; if(hl.length) cv.dataset.hl = hl.join(' '); else delete cv.dataset.hl; draw(); }
+// centro e raggio (unità della mappa) di un comune, per il cerchio che lo rende visibile anche da lontano
+const CEN = new Map();
+function cen(i){
+  let c = CEN.get(i); if(c) return c;
+  let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
+  for(const seg of D.d[i].split('z').filter(Boolean)){ const m = seg.match(/^M(-?\d+) (-?\d+)l?(.*)$/); let x=+m[1], y=+m[2]; const v = m[3] ? m[3].trim().split(' ').map(Number) : [];
+    for(let k=-2;k<v.length-1;k+=2){ if(k>=0){ x+=v[k]; y+=v[k+1]; } mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mny=Math.min(mny,y);mxy=Math.max(mxy,y); } }
+  c = [(mnx+mxx)/2, (mny+mxy)/2, Math.max(mxx-mnx, mxy-mny)/2]; CEN.set(i,c); return c;
+}
 let raf = 0; function draw(){ if(raf) return; raf = requestAnimationFrame(()=>{ raf = 0; render(); }); }
 function render(){
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
@@ -105,6 +117,12 @@ function render(){
   ctx.lineJoin='round'; ctx.lineWidth = 1.1/scale; ctx.strokeStyle = cs.getPropertyValue('--pline').trim(); ctx.stroke(provPath);
   ctx.lineWidth = 4.5/scale; ctx.strokeStyle = cs.getPropertyValue('--rhalo').trim(); ctx.stroke(regPath);
   ctx.lineWidth = 2/scale; ctx.strokeStyle = cs.getPropertyValue('--rline').trim(); ctx.stroke(regPath);
+  if(hl.length){
+    // contorno bianco e nero come flash; se il comune è piccolo sullo schermo, anche un cerchio di raggio fisso
+    const ring = new Path2D(); let rings = 0;
+    for(const i of hl){ const [cx,cy,r] = cen(i); if(r*scale < 11){ ring.moveTo(cx+11/scale,cy); ring.arc(cx,cy,11/scale,0,7); rings++; } }
+    for(const [w,c] of [[5,'#fff'],[2,'#000']]){ ctx.lineWidth = w/scale; ctx.strokeStyle = c; for(const i of hl) ctx.stroke(paths[i]); if(rings) ctx.stroke(ring); }
+  }
   if(flash>=0){ ctx.lineWidth = 2.5/scale; ctx.strokeStyle = '#fff'; ctx.stroke(paths[flash]); ctx.lineWidth = 1.2/scale; ctx.strokeStyle = '#000'; ctx.stroke(paths[flash]); }
 }
 function zoomAt(f,cx,cy){ hideInfo(); const ns = Math.max(minScale*.9, Math.min(minScale*400, scale*f)); const k = ns/scale; ox = cx-(cx-ox)*k; oy = cy-(cy-oy)*k; scale = ns; draw(); }
@@ -487,6 +505,12 @@ function achCheck(i){
   // curiosità del comune appena trovato (solo risposte durante il gioco: achCheck non gira al caricamento)
   if(D.fact.has(i)) toast('💡','Curiosità su '+regName0(i)+': '+D.fact.get(i));
 }
+// Passando sopra una lista di comuni trovati (.sub) si evidenziano sulla mappa: una voce il suo comune, il titolo tutta la lista.
+// data-i contiene solo comuni già trovati. Senza mouse (telefono) vale il tocco, per un paio di secondi. La visuale non si sposta.
+const hlOf = t => { if(!t || !t.closest) return []; const one = t.closest('.sub [data-i]'), sum = one ? null : t.closest('.sub > summary'); return (one ? [one] : sum ? [...sum.parentNode.querySelectorAll('[data-i]')] : []).flatMap(el=>el.dataset.i.split(',').map(Number)); };
+$('achlist').addEventListener('mouseover', e => { clearTimeout(hlT); setHl(hlOf(e.target)); });
+$('achlist').addEventListener('mouseleave', () => { clearTimeout(hlT); setHl([]); });
+$('achlist').addEventListener('click', e => { if(window.matchMedia && matchMedia('(hover:hover)').matches) return; const l = hlOf(e.target); if(!l.length) return; clearTimeout(hlT); setHl(l); hlT = setTimeout(()=>setHl([]), 2500); });
 $('achlist').addEventListener('toggle', e => { const el = e.target; if(el.dataset && el.dataset.a){ el.open ? openAch.add(el.dataset.a) : openAch.delete(el.dataset.a); } }, true);
 // Traguardi per categoria: ogni voce è { u: sbloccato, ic: icona, l: nome, c: testo a destra }; il totale è la somma delle voci
 const byProv = (a,b)=>(PN[a]||a).localeCompare(PN[b]||b,'it'), regName = k => D.regs[k].split('/')[0];
@@ -506,7 +530,7 @@ function achCats(){
     { k:'s', ic:'🤫', t:'Segreti', items: SEC.map(([n,l,ic])=>has('s'+n) ? it('s'+n,ic,l,n) : { u:false, ic, l, c:'' }).concat(WINKS.map(w=>has(w.id) ? it(w.id,w.ic,w.l,'',w.d) : { u:false, ic:w.ic, l:w.l, c:'' })),
       // sbloccato Elementare, solo le parole già trovate (le altre restano da scoprire)
       more: has('sw:parole') ? (fw => `<details class="sub" data-a="parl"${openAch.has('parl')?' open':''}><summary>Parole di Elementare trovate (${fw.length}/${PAROLE.size})</summary><ul>${
-        PAROLEG.map(([ic,t,ws]) => [ic, t, ws.length, ws.filter(w=>fw.includes(w)).sort(byIt)]).filter(g=>g[3].length).map(([ic,t,n,f])=>`<li>${ic} ${t} (${f.length}/${n}): ${f.join(', ')}</li>`).join('')
+        PAROLEG.map(([ic,t,ws]) => [ic, t, ws.length, ws.filter(w=>fw.includes(w)).sort(byIt)]).filter(g=>g[3].length).map(([ic,t,n,f])=>`<li>${ic} ${t} (${f.length}/${n}): ${f.map(w=>`<span data-i="${PARI.get(w).filter(i=>found[i]).join()}">${w}</span>`).join(', ')}</li>`).join('')
       }</ul></details>`)([...PAROLE].filter(w=>PARI.get(w).some(i=>found[i]))) : '' },
     { k:'pp', ic:'👥', t:'Persone beccate', info: fmtN(popFound)+' persone su '+fmtN(POP), items: PPS.map(([q,l])=>it('pp'+q,'👥',l,q+'%')) },
     { k:'e', ic:'🧭', t:'Esplorazione', items: [it('e:r','🇮🇹','Giro d’Italia',regsTouched()+'/'+D.regs.length), it('e:p','🧭','Giro delle province',provsTouched()+'/'+NP)] },
@@ -525,21 +549,21 @@ function achCats(){
     { k:'cap', ic:'🏛️', t:'Capoluoghi', items: [it('cap','🏛️','Tutti i capoluoghi',capFound()+'/'+CAPS.size)] },
     { k:'gc', ic:'🏙️', t:'Grandi città', info: 'Le città più popolose, da Roma in giù.', items: [...POPS.map(p=>it('pop:'+p.n,'🏙️','I '+p.n+' comuni più popolosi',nFound(p.list)+'/'+p.n)), ...BIGS.map(b=>it('big:'+b.lim,'🏙️','Tutti i comuni sopra i '+fmtN(b.lim)+' abitanti',nFound(b.list)+'/'+b.list.length))].sort((a,b)=>+a.c.split('/')[1]-b.c.split('/')[1]) },
     { k:'ext', ic:'📐', t:'I più estesi', info: 'I comuni con la superficie più grande, da Roma in giù.', items: EXTS.map(e=>it('ext:'+e.n,'📐','I '+e.n+' comuni più estesi',nFound(e.list)+'/'+e.n)),
-      more: `<details class="sub" data-a="extl"${openAch.has('extl')?' open':''}><summary>Più estesi trovati (${nFound(D.ext)})</summary><ul>${D.ext.map((i,k)=>found[i] ? `<li>${k+1}. ${regName0(i)}</li>` : '').join('')}</ul></details>` },
+      more: `<details class="sub" data-a="extl"${openAch.has('extl')?' open':''}><summary>Più estesi trovati (${nFound(D.ext)})</summary><ul>${D.ext.map((i,k)=>found[i] ? `<li data-i="${i}">${k+1}. ${regName0(i)}</li>` : '').join('')}</ul></details>` },
     { k:'x', ic:'📌', t:'Record d’Italia', items: REC.map(([k,ic,l])=>it('x:'+k,ic,l,has('x:'+k) ? regName0(D.rec[k]) : '?')) },
     ...BG.map((b,j)=>({ k:'b'+b.lim, ic:b.ic, t:b.t+' (sotto '+fmtN(b.lim)+' ab.)', info: bgFound[j]+'/'+fmtN(b.tot)+' '+b.l+' trovati', items: b.steps.map(n=>it('b'+b.lim+':'+n,b.ic,n===b.tot ? 'Tutti i '+b.l : fmtN(n)+' '+b.l,fmtN(n))) })),
     { k:'t', ic:'🗝️', t:'Tesori di provincia', info: tf.length+'/'+TES.size+' trovati', items: TS.map(n=>it('tes:'+n,'🗝️',n===TES.size ? 'Tutti i tesori' : n+' tesori',n)),
-      more: `<details class="sub" data-a="tes"${openAch.has('tes')?' open':''}><summary>Tesori trovati (${tf.length})</summary><ul>${tf.map(i=>[PN[TES.get(i)]||TES.get(i), regName0(i)]).sort((a,b)=>a[0].localeCompare(b[0],'it')).map(([p,nm])=>`<li>${p}: ${nm}</li>`).join('')}</ul></details>` },
+      more: `<details class="sub" data-a="tes"${openAch.has('tes')?' open':''}><summary>Tesori trovati (${tf.length})</summary><ul>${tf.map(i=>[PN[TES.get(i)]||TES.get(i), regName0(i), i]).sort((a,b)=>a[0].localeCompare(b[0],'it')).map(([p,nm,i])=>`<li data-i="${i}">${p}: ${nm}</li>`).join('')}</ul></details>` },
     { k:'bb', ic:'🌸', t:'Borghi più belli d’Italia', info: 'I comuni dell’associazione «I Borghi più belli d’Italia» (elenco al '+BBAGG+'); se il borgo è una frazione conta il suo comune. '+nFound(BB)+'/'+BB.length+' trovati',
       items: BBS.map(n=>it('bb:'+n,'🌸',n===BB.length ? 'Tutti i borghi più belli' : n+' borghi',n)).concat([...BBR].sort((a,b)=>byIt(regName(a[0]),regName(b[0]))).map(([k,a])=>it('bb:r'+k,'🌸',regName(k),nFound(a)+'/'+a.length))),
-      more: `<details class="sub" data-a="bbl"${openAch.has('bbl')?' open':''}><summary>Borghi trovati (${nFound(BB)})</summary><ul>${BB.filter(i=>found[i]).map(bbName).sort(byIt).map(nm=>`<li>${nm}</li>`).join('')}</ul></details>` },
+      more: `<details class="sub" data-a="bbl"${openAch.has('bbl')?' open':''}><summary>Borghi trovati (${nFound(BB)})</summary><ul>${BB.filter(i=>found[i]).map(i=>[bbName(i),i]).sort((a,b)=>byIt(a[0],b[0])).map(([nm,i])=>`<li data-i="${i}">${nm}</li>`).join('')}</ul></details>` },
     { k:'c', ic:'🏖️', t:'Costa italiana', info: coastFound+'/'+CO.size+' comuni costieri', items: CMS.map(([n,l])=>it('c'+n,'🏖️',l,n)) },
     { k:'k', ic:'🌊', t:'Coste regionali', items: REGK.filter(k=>coastRegTot[k]>0).map(k=>it('k:'+k,'🌊',regName(k),coastRegFound[k]+'/'+coastRegTot[k])) },
     { k:'lg', ic:'🏞️', t:'Laghi', info: 'Comuni con lo stesso nome di un lago. '+nFound(LG)+'/'+LG.length+' trovati', items: LGS.map(n=>it('lg:'+n,'🏞️',n===LG.length ? 'Tutti i laghi' : n+' laghi',n)),
-      more: `<details class="sub" data-a="lgl"${openAch.has('lgl')?' open':''}><summary>Laghi trovati (${nFound(LG)})</summary><ul>${LG.filter(i=>found[i]).map(regName0).sort(byIt).map(nm=>`<li>${nm}</li>`).join('')}</ul></details>` },
+      more: `<details class="sub" data-a="lgl"${openAch.has('lgl')?' open':''}><summary>Laghi trovati (${nFound(LG)})</summary><ul>${LG.filter(i=>found[i]).map(i=>[regName0(i),i]).sort((a,b)=>byIt(a[0],b[0])).map(([nm,i])=>`<li data-i="${i}">${nm}</li>`).join('')}</ul></details>` },
     { k:'i', ic:'🏝️', t:'Isole', items: ISL.map((g,gi)=>it('i:'+gi,'🏝️',g[0],islFound(g)+'/'+g[1].length)) },
     { k:'nm', ic:'🔤', t:'Nomi', info: 'Si contano solo le lettere, senza spazi né apostrofi; per i nomi bilingui vale quello italiano.', items: NMS.map(x=>it(x.id,'🔤',x.l,nFound(x.list)+'/'+x.list.length)),
-      more: `<details class="sub" data-a="nml"${openAch.has('nml')?' open':''}><summary>Nomi trovati (${nFound([...NMSET])})</summary><ul>${NBYLEN.filter(i=>NMSET.has(i) && found[i]).map(i=>`<li>${regName0(i)} (${NLEN[i]})</li>`).join('')}</ul></details>` },
+      more: `<details class="sub" data-a="nml"${openAch.has('nml')?' open':''}><summary>Nomi trovati (${nFound([...NMSET])})</summary><ul>${NBYLEN.filter(i=>NMSET.has(i) && found[i]).map(i=>`<li data-i="${i}">${regName0(i)} (${NLEN[i]})</li>`).join('')}</ul></details>` },
     { k:'w', ic:'🥾', t:'Cammini', items: CAM.map((g,gi)=>it('w:'+gi,'🥾',g[0],islFound(g)+'/'+g[1].length)) },
     { k:'h', ic:'📜', t:'Storia', items: TG[2].list.map((g,gi)=>tg(TG[2],g,gi)) },
     { k:'ml', ic:'🗣️', t:'Minoranze linguistiche', info: 'Comuni dove la lingua della minoranza è tutelata (legge 482/1999 e statuti speciali).',
@@ -575,6 +599,7 @@ function renderAch(){
     return head + `<details class="cat${u===n?' full':''}" data-a="${c.k}"${openAch.has(c.k)?' open':''}><summary><span class="ci">${c.ic}</span><span class="ct">${c.t}</span><span class="c">${u}/${n}</span><span class="mbar"><i style="width:${100*u/n}%"></i></span></summary>`
       + (c.info ? `<div class="info">${c.info}</div>` : '') + rows + (c.more||'') + `</details>`;
   }).join('') || '<div class="empty">Nessun traguardo qui, per ora.</div>';
+  setHl([]); // la lista è stata ricreata: i vecchi nodi non mandano mouseout
 }
 document.querySelectorAll('#achfilt button').forEach(b => b.onclick = () => { achFilter = b.dataset.f; document.querySelectorAll('#achfilt button').forEach(x => x.setAttribute('aria-pressed', x===b)); renderAch(); });
 

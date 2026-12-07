@@ -141,7 +141,7 @@ async function run(label, htmlFile, useFetch){
   ok(rec0.length === 8 && rec0.filter(r => /^🔒/.test(r)).length === 4 && rec0.includes('🏙️ Il più popoloso = Roma') && rec0.includes('🗺️ Il più grande = Roma') && rec0.includes('🔒 Il più a nord = ?'), 'record nascosti finché non trovati');
   ok(['⬆️ Il più a nord = Predoi', '⬇️ Il più a sud = Lampedusa e Linosa', '⬅️ Il più a ovest = Bardonecchia', '🔎 Il più piccolo = Atrani', '🏚️ Il meno popoloso = Morterone'].every(r => rec1.includes(r)) && rec1.filter(r => /^🔒/.test(r)).length === 1, 'record: nord, sud, ovest, piccolo, meno popoloso');
   ok(/^\d+\/119$/.test(capBefore) && capAfter === '🏛️ 119/119' && /Capoluoghi\s*1\/1/.test(achText()), 'capoluoghi');
-  ok(rarToast && /Morterone \(32 abitanti\) 49/.test($('rarbox').title), 'spiegazione dei punti rarità');
+  ok(rarToast && /il comune meno popoloso d’Italia 49/.test($('rarbox').title) && !/Morterone/.test($('rarbox').title), 'spiegazione dei punti rarità, senza svelare il meno popoloso');
   ok(rarShown === rarExpected,'punti rarità (' + rarShown + ' invece di ' + rarExpected + ')');
   ok(small.includes('Borghi (sotto ' + (1000).toLocaleString('it-IT') + ' ab.)') && small.includes(borghi + '/' + (2023).toLocaleString('it-IT') + ' borghi trovati') && /🔬 Tutti i microcomuni/.test(small), 'borghi e microcomuni');
   ok(/Tesori di provincia\s*3\/3/.test(small) && small.includes('110/110 trovati') && /🗝️ Tutti i tesori/.test(small) && /Lecco: Morterone/.test(small), 'tesori di provincia');
@@ -648,6 +648,14 @@ async function runBig(){
   console.log('nomi:', nmRows.join(' | '), '|', nmList.join(', '));
   ok(/^🔤 Il nome più lungo.*1\/1$/.test(nmRows[0]) && /^🔒 Gli 11 nomi più lunghi.*1\/11$/.test(nmRows[1]) && /^🔤 Due lettere.*3\/3$/.test(nmRows[2]) && /^🔒 Tre lettere o meno.*3\/23$/.test(nmRows[3]), 'nomi: più lungo, 11 più lunghi, due e tre lettere');
   ok(nmList[0] === 'San Valentino in Abruzzo Citeriore (30)' && nmList.length === 4 && nmList.includes("Vo' (2)"), 'elenco dei nomi trovati, dal più lungo');
+  // passando sopra una lista di comuni trovati si evidenziano sulla mappa (cv.dataset.hl): una voce, tutta la lista, poi niente
+  { const cv = $('cv'), det = d.querySelector('#achlist details[data-a="extl"]'), lis = [...det.querySelectorAll('li')], over = el => el.dispatchEvent(new w.MouseEvent('mouseover', { bubbles: true }));
+    const roma = JSON.parse(fs.readFileSync(path.join(root, 'data/map.json'), 'utf8')).n.indexOf('Roma'), saved = new Set(JSON.parse(w.localStorage.getItem('comuniQuizV1')).f);
+    over(lis[0]); const one = cv.dataset.hl; over(det.querySelector('summary')); const all = (cv.dataset.hl||'').split(' ').map(Number);
+    over(d.querySelector('#achlist .ai')); const none = cv.dataset.hl; over(lis[1]); $('achlist').dispatchEvent(new w.MouseEvent('mouseleave')); const left = cv.dataset.hl;
+    over(d.querySelector('#achlist details[data-a="extl"] li')); const subs = [...d.querySelectorAll('#achlist .sub [data-i]')].flatMap(e => e.dataset.i.split(',').map(Number));
+    ok(one === String(roma) && all.length === lis.length && all[0] === roma && none === undefined && left === undefined, 'evidenziazione dalla lista dei più estesi (' + one + ', ' + all.length + ')');
+    ok(subs.length > lis.length && subs.every(i => saved.has(i)), 'nelle liste solo comuni già trovati'); }
   ok(extList[0] === '1. Roma' && extList[1] === '2. Ravenna' && extSum === 'Più estesi trovati (' + extList.length + ')' && extList.length >= 10, 'elenco dei più estesi trovati, in ordine di superficie');
   ok(errors.length === 0, 'errori JS: ' + errors.join('; ')); dom.window.close();
 }
