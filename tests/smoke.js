@@ -648,6 +648,14 @@ async function runBig(){
   console.log('nomi:', nmRows.join(' | '), '|', nmList.join(', '));
   ok(/^🔤 Il nome più lungo.*1\/1$/.test(nmRows[0]) && /^🔒 Gli 11 nomi più lunghi.*1\/11$/.test(nmRows[1]) && /^🔤 Due lettere.*3\/3$/.test(nmRows[2]) && /^🔒 Tre lettere o meno.*3\/23$/.test(nmRows[3]), 'nomi: più lungo, 11 più lunghi, due e tre lettere');
   ok(nmList[0] === 'San Valentino in Abruzzo Citeriore (30)' && nmList.length === 4 && nmList.includes("Vo' (2)"), 'elenco dei nomi trovati, dal più lungo');
+  // passando sopra una lista di comuni trovati si evidenziano sulla mappa (cv.dataset.hl): una voce, tutta la lista, poi niente
+  { const cv = $('cv'), det = d.querySelector('#achlist details[data-a="extl"]'), lis = [...det.querySelectorAll('li')], over = el => el.dispatchEvent(new w.MouseEvent('mouseover', { bubbles: true }));
+    const roma = JSON.parse(fs.readFileSync(path.join(root, 'data/map.json'), 'utf8')).n.indexOf('Roma'), saved = new Set(JSON.parse(w.localStorage.getItem('comuniQuizV1')).f);
+    over(lis[0]); const one = cv.dataset.hl; over(det.querySelector('summary')); const all = (cv.dataset.hl||'').split(' ').map(Number);
+    over(d.querySelector('#achlist .ai')); const none = cv.dataset.hl; over(lis[1]); $('achlist').dispatchEvent(new w.MouseEvent('mouseleave')); const left = cv.dataset.hl;
+    over(d.querySelector('#achlist details[data-a="extl"] li')); const subs = [...d.querySelectorAll('#achlist .sub [data-i]')].flatMap(e => e.dataset.i.split(',').map(Number));
+    ok(one === String(roma) && all.length === lis.length && all[0] === roma && none === undefined && left === undefined, 'evidenziazione dalla lista dei più estesi (' + one + ', ' + all.length + ')');
+    ok(subs.length > lis.length && subs.every(i => saved.has(i)), 'nelle liste solo comuni già trovati'); }
   ok(extList[0] === '1. Roma' && extList[1] === '2. Ravenna' && extSum === 'Più estesi trovati (' + extList.length + ')' && extList.length >= 10, 'elenco dei più estesi trovati, in ordine di superficie');
   ok(errors.length === 0, 'errori JS: ' + errors.join('; ')); dom.window.close();
 }
