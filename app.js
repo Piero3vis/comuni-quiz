@@ -190,7 +190,8 @@ const regCount = new Array(D.regs.length).fill(0), regTot = new Array(D.regs.len
 D.r.forEach(r=>regTot[r]++);
 const regAll = D.regs.map(()=>[]); D.r.forEach((r,i)=>regAll[r].push(i));
 function buildSide(){
-  $('regs').innerHTML = D.regs.map((r,k)=>`<details class="reg" id="rg${k}"><summary><span class="dot" style="background:${PAL[k]}"></span><span class="rn">${r.split('/')[0]}</span><span class="pc" id="rp${k}">0%</span><span class="c" id="rc${k}">0/${regTot[k]}</span><span class="rbar"><i id="rb${k}" style="background:${PAL[k]}"></i></span></summary><div id="rl${k}"></div></details>`).join('');
+  // riga di totale «Italia» in cima (order:-1), poi una riga per regione
+  $('regs').innerHTML = `<div class="regtot" style="order:-1"><span class="dot it"></span><span class="rn">Italia</span><span class="pc" id="rpT" data-f="0" data-t="${N}"></span><span class="c" id="rcT"></span><span class="rbar"><i id="rbT"></i></span></div>` + D.regs.map((r,k)=>`<details class="reg" id="rg${k}"><summary><span class="dot" style="background:${PAL[k]}"></span><span class="rn">${r.split('/')[0]}</span><span class="pc" id="rp${k}" data-f="0" data-t="${regTot[k]}">0%</span><span class="c" id="rc${k}">0/${regTot[k]}</span><span class="rbar"><i id="rb${k}" style="background:${PAL[k]}"></i></span></summary><div id="rl${k}"></div></details>`).join('');
 }
 const PN = {"TO":"Torino","VC":"Vercelli","NO":"Novara","CN":"Cuneo","AT":"Asti","AL":"Alessandria","AO":"Valle d'Aosta","IM":"Imperia","SV":"Savona","GE":"Genova","SP":"La Spezia","VA":"Varese","CO":"Como","SO":"Sondrio","MI":"Milano","BG":"Bergamo","BS":"Brescia","PV":"Pavia","CR":"Cremona","MN":"Mantova","BZ":"Bolzano","TN":"Trento","VR":"Verona","VI":"Vicenza","BL":"Belluno","TV":"Treviso","VE":"Venezia","PD":"Padova","RO":"Rovigo","UD":"Udine","GO":"Gorizia","TS":"Trieste","PC":"Piacenza","PR":"Parma","RE":"Reggio nell'Emilia","MO":"Modena","BO":"Bologna","FE":"Ferrara","RA":"Ravenna","FC":"Forlì-Cesena","PU":"Pesaro e Urbino","AN":"Ancona","MC":"Macerata","AP":"Ascoli Piceno","MS":"Massa-Carrara","LU":"Lucca","PT":"Pistoia","FI":"Firenze","LI":"Livorno","PI":"Pisa","AR":"Arezzo","SI":"Siena","GR":"Grosseto","PG":"Perugia","TR":"Terni","VT":"Viterbo","RI":"Rieti","RM":"Roma","LT":"Latina","FR":"Frosinone","CE":"Caserta","BN":"Benevento","NA":"Napoli","AV":"Avellino","SA":"Salerno","AQ":"L'Aquila","TE":"Teramo","PE":"Pescara","CH":"Chieti","CB":"Campobasso","FG":"Foggia","BA":"Bari","TA":"Taranto","BR":"Brindisi","LE":"Lecce","PZ":"Potenza","MT":"Matera","CS":"Cosenza","CZ":"Catanzaro","RC":"Reggio Calabria","TP":"Trapani","PA":"Palermo","ME":"Messina","AG":"Agrigento","CL":"Caltanissetta","EN":"Enna","CT":"Catania","RG":"Ragusa","SR":"Siracusa","PN":"Pordenone","IS":"Isernia","BI":"Biella","LC":"Lecco","LO":"Lodi","RN":"Rimini","PO":"Prato","KR":"Crotone","VV":"Vibo Valentia","VB":"Verbano-Cusio-Ossola","MB":"Monza e della Brianza","FM":"Fermo","BT":"Barletta-Andria-Trani","SS":"Sassari","OT":"Gallura Nord-Est Sardegna","NU":"Nuoro","OR":"Oristano","OG":"Ogliastra","VS":"Medio Campidano","CA":"Cagliari","CI":"Sulcis Iglesiente"};
 // Città metropolitane secondo ISTAT (dal 1° gennaio 2026 anche Sassari); scripts/check_istat.py controlla che l'elenco sia aggiornato.
@@ -200,14 +201,15 @@ const provTot = {}; D.p.forEach(p => provTot[p] = (provTot[p]||0)+1);
 const regProvs = D.regs.map(()=>new Set()); D.r.forEach((r,i)=>regProvs[r].add(D.p[i]));
 const openProv = new Set();
 function updateReg(k){
-  $('rc'+k).textContent = regCount[k]+'/'+regTot[k]; $('rp'+k).textContent = pct(regCount[k],regTot[k]); $('rb'+k).style.width = (100*regCount[k]/regTot[k])+'%';
+  $('rc'+k).innerHTML = '<b>'+regCount[k]+'</b>/'+regTot[k]; $('rp'+k).dataset.f = regCount[k];
+  $('rcT').innerHTML = '<b>'+foundCount+'</b>/'+N; $('rpT').dataset.f = foundCount; $('rbT').style.width = (100*foundCount/N)+'%'; $('rb'+k).style.width = (100*regCount[k]/regTot[k])+'%';
   const by = {}; (gaveUp ? regAll[k] : regLists[k]).forEach(i => (by[D.p[i]] = by[D.p[i]]||[]).push(i));
   const provs = [...regProvs[k]].sort((a,b)=>(PN[a]||a).localeCompare(PN[b]||b,'it'));
   $('rl'+k).innerHTML = provs.map(p => {
-    const arr = by[p]||[], nm = PN[p]||p, f = provFound[p]||0, cnt = f+'/'+provTot[p], bar = `<span class="pbar"><i style="width:${100*f/provTot[p]}%;background:${PAL[k]}"></i></span>`;
-    if(!arr.length) return `<div class="prov0"><span>${nm}</span>${bar}<span class="c">${cnt}</span></div>`;
+    const arr = by[p]||[], nm = PN[p]||p, f = provFound[p]||0, cnt = `<span class="pc" data-f="${f}" data-t="${provTot[p]}"></span><span class="c"><b>${f}</b>/${provTot[p]}</span>`, bar = `<span class="pbar"><i style="width:${100*f/provTot[p]}%;background:${PAL[k]}"></i></span>`;
+    if(!arr.length) return `<div class="prov0"><span>${nm}</span>${bar}${cnt}</div>`;
     const lis = arr.slice().sort((a,b)=>D.n[a].localeCompare(D.n[b],'it')).map(i=>`<li data-i="${i}"${found[i]?'':' class="miss"'}>${D.n[i].split('/')[0]}</li>`).join('');
-    return `<details class="prov" data-p="${p}"${openProv.has(p)?' open':''}><summary><span>${nm}</span>${bar}<span class="c">${cnt}</span></summary><ul>${lis}</ul></details>`;
+    return `<details class="prov" data-p="${p}"${openProv.has(p)?' open':''}><summary><span>${nm}</span>${bar}${cnt}</summary><ul>${lis}</ul></details>`;
   }).join('');
   sortRegs();
 }
@@ -217,6 +219,9 @@ const pct = (f,t) => f===t ? '100%' : f && 100*f/t < 1 ? '<1%' : Math.floor(100*
 let regSort = 'az';
 function sortRegs(){
   const key = { az: k=>k, pct: k=>-regCount[k]/regTot[k], num: k=>-regCount[k], miss: k=>regTot[k]-regCount[k] }[regSort];
+  // il grassetto segue l'ordinamento (Italia, regioni e province): con «N°» passa al numero di comuni trovati (style.css), con «Mancanti» al posto della percentuale c'è quanti ne mancano
+  $('regs').dataset.sort = regSort;
+  document.querySelectorAll('#regs .pc').forEach(el => { const f = +el.dataset.f, t = +el.dataset.t; el.textContent = regSort==='miss' ? (t>f ? '−'+(t-f).toLocaleString('it-IT') : '✓') : pct(f,t); });
   [...REGK0].sort((a,b)=>key(a)-key(b) || a-b).forEach((k,o)=>{ const el = $('rg'+k); if(el) el.style.order = o; });
 }
 const REGK0 = D.regs.map((_,k)=>k);

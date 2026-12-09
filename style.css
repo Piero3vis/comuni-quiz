@@ -49,10 +49,14 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .rn{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-.reg .c{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;text-align:right;min-width:64px}
+.regtot{display:grid;grid-template-columns:10px 1fr auto auto;align-items:center;column-gap:8px;row-gap:4px;padding:6px 4px 9px;margin-bottom:4px;border-bottom:1px solid var(--line)}.regtot .rbar i{background:var(--accent)}
+.dot.it{background:linear-gradient(90deg,#009246 33%,#fff 33% 66%,#ce2b37 66%)}
+#regs .c{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;text-align:right;min-width:64px}#regs .c b{font-weight:inherit}
+.prov .pc,.prov0 .pc{font-size:12px;min-width:32px;text-align:right}#regs .prov .c,#regs .prov0 .c{min-width:48px}
+#regs[data-sort="num"] .pc{font-weight:400;color:var(--muted)}#regs[data-sort="num"] .c b{font-weight:600;color:var(--text)}
 .rbar{grid-column:2/-1;height:7px;background:var(--line);border-radius:4px;overflow:hidden}
 .rbar i{display:block;height:100%;width:0;border-radius:4px;transition:width .4s cubic-bezier(.22,1,.36,1)}
-.pbar{flex:none;width:52px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.pbar i{display:block;height:100%;border-radius:2px}
+.pbar{flex:none;width:28px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.pbar i{display:block;height:100%;border-radius:2px}
 .reg .prov>summary,.prov0{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 4px 3px 22px}
 .reg .prov>summary{cursor:pointer}.prov0{color:var(--muted)}
 .reg .prov>summary>span:first-child,.prov0>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
