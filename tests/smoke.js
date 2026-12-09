@@ -119,6 +119,14 @@ async function run(label, htmlFile, useFetch){
   ok(errors.length === 0, 'errori JS');
   ok(/^🔒/.test(mar0) && /^⚓ Le quattro repubbliche marinarei quattro stemmi/.test(mar1) && /^🔒 Non erano solo quattro0\/3$/.test(mar2), 'repubbliche marinare: le quattro, la nota delle altre nascosta');
   ok(/^📜 Repubblica di Cospaiadal 1441/.test(cosp), 'Cospaia sbloccata da San Giustino, con la nota');
+  // comuni trovati per traguardo: una riga per gruppo, solo comuni trovati; il gruppo "tutte le isole" (union) non si ripete
+  { const subTxt = a => [...d.querySelectorAll('#achlist details[data-a="' + a + '"] li')].map(li => li.textContent), subSum = a => (d.querySelector('#achlist details[data-a="' + a + '"] summary') || {}).textContent || '';
+    const mrl = subTxt('mrl'), il = subTxt('il'), gcl = subTxt('gcl');
+    ok(mrl.includes('Le quattro repubbliche marinare (4/4): Amalfi, Genova, Pisa, Venezia'), 'comuni trovati delle repubbliche marinare: ' + mrl.join(' | '));
+    ok(il.some(t => t.startsWith('Isole Eolie (4/4): Leni, Lipari, Malfa, Santa Marina Salina')) && !il.some(t => /^Tutte le isole/.test(t)) && /^Comuni trovati \(\d+\)$/.test(subSum('il')), 'comuni trovati delle isole: ' + il.slice(0, 2).join(' | '));
+    ok(gcl[0] === '1. Roma' && /^Grandi città trovate \(\d+\)$/.test(subSum('gcl')) && /^Tappe trovate \(\d+\)$/.test(subSum('wl')) && ['hl', 'mll', 'cgl', 'fl'].every(a => /^Comuni trovati \(\d+\)$/.test(subSum(a))), 'liste dei comuni trovati in grandi città, cammini, storia, minoranze, cognomi, confini');
+    const bad = [...d.querySelectorAll('#achlist .sub [data-i]')].flatMap(e => e.dataset.i.split(',')).filter(i => !d.querySelector('#regs li[data-i="' + i + '"]:not(.miss)'));
+    ok(bad.length === 0, 'le liste citano solo comuni trovati (' + bad.length + ' no)'); }
   ok(confRows.join() === '39,87,27,25,7,1' && /^🛂 Giro delle frontiere/.test(giro), 'comuni di confine e giro delle frontiere');
   ok(tabs0 && tabs1 && !$('paneR').hidden, 'schede Regioni / Traguardi');
   ok(nDone + nTodo === nAll && nAll === achT && nDone === achN && nDone > 0 && nTodo > 0, 'filtro traguardi: sbloccati + da fare = tutti');
