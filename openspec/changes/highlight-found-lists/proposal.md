@@ -5,7 +5,7 @@ The achievements panel lists the comuni found for some achievements (names, larg
 ## What Changes
 
 - Hovering an entry of a found-comuni list highlights that comune on the map; hovering the list title highlights all the comuni in the list.
-- A comune that is small on screen also gets a ring of fixed size, so it can be seen at whole-Italy zoom.
+- The highlight is only a thin outline (a first version also drew a ring around small comuni; the player found it too heavy).
 - On touch devices a tap highlights for a couple of seconds.
 - The camera does not move, and only comuni already found are ever highlighted (no hints for the missing ones).
 - Not in this change: highlighting from the achievement rows themselves (regions, islands, cammini…).
@@ -19,4 +19,4 @@ The achievements panel lists the comuni found for some achievements (names, larg
 
 ## Impact
 
-`app.js` (`setHl()`, `hlOf()`, `cen()`, `render()`, `data-i` in the lists of `achCats()`), `style.css`, `tests/smoke.js`, `CLAUDE.md`.
+`app.js` (`setHl()`, `hlOf()`, `render()`, `data-i` in the lists of `achCats()`), `style.css`, `tests/smoke.js`, `CLAUDE.md`.
