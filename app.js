@@ -91,15 +91,6 @@ function resize(){ fitBox(); dpr = window.devicePixelRatio||1; const pw = W, ph 
 // Comuni evidenziati dal pannello dei traguardi (liste dei comuni trovati): stato separato da flash, che altri timer azzerano
 let hl = [], hlT = 0;
 function setHl(list){ if(list.join()===hl.join()) return; hl = list; if(hl.length) cv.dataset.hl = hl.join(' '); else delete cv.dataset.hl; draw(); }
-// centro e raggio (unità della mappa) di un comune, per il cerchio che lo rende visibile anche da lontano
-const CEN = new Map();
-function cen(i){
-  let c = CEN.get(i); if(c) return c;
-  let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
-  for(const seg of D.d[i].split('z').filter(Boolean)){ const m = seg.match(/^M(-?\d+) (-?\d+)l?(.*)$/); let x=+m[1], y=+m[2]; const v = m[3] ? m[3].trim().split(' ').map(Number) : [];
-    for(let k=-2;k<v.length-1;k+=2){ if(k>=0){ x+=v[k]; y+=v[k+1]; } mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mny=Math.min(mny,y);mxy=Math.max(mxy,y); } }
-  c = [(mnx+mxx)/2, (mny+mxy)/2, Math.max(mxx-mnx, mxy-mny)/2]; CEN.set(i,c); return c;
-}
 let raf = 0; function draw(){ if(raf) return; raf = requestAnimationFrame(()=>{ raf = 0; render(); }); }
 function render(){
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
@@ -117,12 +108,8 @@ function render(){
   ctx.lineJoin='round'; ctx.lineWidth = 1.1/scale; ctx.strokeStyle = cs.getPropertyValue('--pline').trim(); ctx.stroke(provPath);
   ctx.lineWidth = 4.5/scale; ctx.strokeStyle = cs.getPropertyValue('--rhalo').trim(); ctx.stroke(regPath);
   ctx.lineWidth = 2/scale; ctx.strokeStyle = cs.getPropertyValue('--rline').trim(); ctx.stroke(regPath);
-  if(hl.length){
-    // contorno bianco e nero come flash; se il comune è piccolo sullo schermo, anche un cerchio di raggio fisso
-    const ring = new Path2D(); let rings = 0;
-    for(const i of hl){ const [cx,cy,r] = cen(i); if(r*scale < 11){ ring.moveTo(cx+11/scale,cy); ring.arc(cx,cy,11/scale,0,7); rings++; } }
-    for(const [w,c] of [[5,'#fff'],[2,'#000']]){ ctx.lineWidth = w/scale; ctx.strokeStyle = c; for(const i of hl) ctx.stroke(paths[i]); if(rings) ctx.stroke(ring); }
-  }
+  // solo il contorno, più leggero di flash
+  if(hl.length) for(const [w,c] of [[2.4,'#fff'],[1,'#000']]){ ctx.lineWidth = w/scale; ctx.strokeStyle = c; for(const i of hl) ctx.stroke(paths[i]); }
   if(flash>=0){ ctx.lineWidth = 2.5/scale; ctx.strokeStyle = '#fff'; ctx.stroke(paths[flash]); ctx.lineWidth = 1.2/scale; ctx.strokeStyle = '#000'; ctx.stroke(paths[flash]); }
 }
 function zoomAt(f,cx,cy){ hideInfo(); const ns = Math.max(minScale*.9, Math.min(minScale*400, scale*f)); const k = ns/scale; ox = cx-(cx-ox)*k; oy = cy-(cy-oy)*k; scale = ns; draw(); }
