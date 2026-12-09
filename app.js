@@ -44,7 +44,7 @@ function withGroups(map, groups, facts, borghi) {
     const parsed = list.map(g => ({ name: g.name, nota: g.nota || '', union: !!g.union, noUnion: !!g.noUnion, set: new Set((g.comuni || []).map(lookup)) }));
     const all = new Set();
     parsed.filter(g => !g.union && !g.noUnion).forEach(g => g.set.forEach(i => all.add(i)));
-    return parsed.map(g => [g.name, [...(g.union ? new Set([...g.set, ...all]) : g.set)].sort((a, b) => a - b), g.nota]);
+    return parsed.map(g => [g.name, [...(g.union ? new Set([...g.set, ...all]) : g.set)].sort((a, b) => a - b), g.nota, g.union]);
   };
   map.isl = resolve(groups.isole);
   map.cam = resolve(groups.cammini);
@@ -264,6 +264,8 @@ const CAPS = new Set(D.cap), capFound = () => D.cap.filter(i=>found[i]).length;
 const BIGS = [100000, 50000].map(lim => ({ lim, list: D.pop.map((x,i)=>x>=lim ? i : -1).filter(i=>i>=0) }));
 const POPORD = D.pop.map((_,i)=>i).sort((a,b)=>D.pop[b]-D.pop[a] || a-b);
 const POPS = [10, 25, 50, 100].map(n => ({ n, list: POPORD.slice(0, n) })), POPSET = new Set(POPS[3].list);
+// tutte le città dei traguardi «Grandi città» (i 100 più popolosi e quelli sopra i 50.000 abitanti), in ordine di popolazione
+const GCL = POPORD.filter(i => POPSET.has(i) || D.pop[i] >= 50000);
 const EXTS = [10, 25, 50, 100].map(n => ({ n, list: D.ext.slice(0, n) })), EXT = new Set(D.ext);
 const nFound = list => list.filter(i=>found[i]).length;
 // Borghi più belli d'Italia (data/borghi.json): passi nazionali e un traguardo per regione
@@ -514,6 +516,15 @@ const ACHO = new Map(ACHG.flatMap(([g,ks],gi)=>ks.map((k,j)=>[k,[gi*100+j,g]])))
 function achCats(){
   // ogni id compare una volta sola: due traguardi con lo stesso id si sbloccherebbero insieme (era successo a t50: sfida a tempo e tesori)
   const has = id => unlocked.has(id), ids = new Set(), it = (id,ic,l,c,d) => { if(ids.has(id)) throw new Error('Traguardo doppio: '+id); ids.add(id); return { u: has(id), ic, l, c, d }; };
+  // Comuni trovati per traguardo (gruppi piccoli: isole, cammini, storia…): una riga per gruppo con almeno un comune trovato, così anche dopo
+  // si vede quali comuni hanno portato al traguardo. data-i solo per i comuni trovati: sul nome del gruppo tutti i suoi, sul nome del comune il suo.
+  // I gruppi "union" (tutte le isole) si saltano: ripeterebbero le righe degli altri.
+  const subOpen = key => `<details class="sub" data-a="${key}"${openAch.has(key)?' open':''}>`;
+  const foundSub = (key, title, groups) => {
+    const rows = groups.filter(g=>!g[3]).map(g=>[g[0], g[1].length, g[1].filter(i=>found[i]).map(i=>[regName0(i),i]).sort((a,b)=>byIt(a[0],b[0]))]).filter(r=>r[2].length);
+    return subOpen(key)+`<summary>${title} (${new Set(rows.flatMap(r=>r[2].map(x=>x[1]))).size})</summary><ul>${rows.map(([l,n,f])=>
+      `<li><b data-i="${f.map(x=>x[1]).join()}">${l}</b> (${f.length}/${n}): ${f.map(([nm,i])=>`<span data-i="${i}">${nm}</span>`).join(', ')}</li>`).join('')}</ul></details>`;
+  };
   const tg = (t,g,gi) => it(t.pre+':'+gi, t.ic, t.label(g), islFound(g)+'/'+g[1].length, g[2]);
   const tf = tesFound();
   return [
@@ -539,7 +550,8 @@ function achCats(){
     { k:'cc', ic:'⛵', t:'Da costa a costa', info: 'Come si fa: trova un comune sulla costa del primo mare, poi uno o più comuni dell’entroterra confinanti uno con l’altro, fino a un comune sulla costa del secondo mare. Lungo la costa non vale; l’ordine non conta.',
       items: CC.map(c=>{ const r = ccDone.get(c.id); return it(c.id,'⛵',c.l,'',r ? 'da '+regName0(r[0])+' a '+regName0(r[1]) : ''); }) },
     { k:'cap', ic:'🏛️', t:'Capoluoghi', items: [it('cap','🏛️','Tutti i capoluoghi',capFound()+'/'+CAPS.size)] },
-    { k:'gc', ic:'🏙️', t:'Grandi città', info: 'Le città più popolose, da Roma in giù.', items: [...POPS.map(p=>it('pop:'+p.n,'🏙️','I '+p.n+' comuni più popolosi',nFound(p.list)+'/'+p.n)), ...BIGS.map(b=>it('big:'+b.lim,'🏙️','Tutti i comuni sopra i '+fmtN(b.lim)+' abitanti',nFound(b.list)+'/'+b.list.length))].sort((a,b)=>+a.c.split('/')[1]-b.c.split('/')[1]) },
+    { k:'gc', ic:'🏙️', t:'Grandi città', info: 'Le città più popolose, da Roma in giù.', items: [...POPS.map(p=>it('pop:'+p.n,'🏙️','I '+p.n+' comuni più popolosi',nFound(p.list)+'/'+p.n)), ...BIGS.map(b=>it('big:'+b.lim,'🏙️','Tutti i comuni sopra i '+fmtN(b.lim)+' abitanti',nFound(b.list)+'/'+b.list.length))].sort((a,b)=>+a.c.split('/')[1]-b.c.split('/')[1]),
+      more: subOpen('gcl')+`<summary>Grandi città trovate (${nFound(GCL)})</summary><ul>${GCL.map((i,k)=>found[i] ? `<li data-i="${i}">${k+1}. ${regName0(i)}</li>` : '').join('')}</ul></details>` },
     { k:'ext', ic:'📐', t:'I più estesi', info: 'I comuni con la superficie più grande, da Roma in giù.', items: EXTS.map(e=>it('ext:'+e.n,'📐','I '+e.n+' comuni più estesi',nFound(e.list)+'/'+e.n)),
       more: `<details class="sub" data-a="extl"${openAch.has('extl')?' open':''}><summary>Più estesi trovati (${nFound(D.ext)})</summary><ul>${D.ext.map((i,k)=>found[i] ? `<li data-i="${i}">${k+1}. ${regName0(i)}</li>` : '').join('')}</ul></details>` },
     { k:'x', ic:'📌', t:'Record d’Italia', items: REC.map(([k,ic,l])=>it('x:'+k,ic,l,has('x:'+k) ? regName0(D.rec[k]) : '?')) },
@@ -553,17 +565,17 @@ function achCats(){
     { k:'k', ic:'🌊', t:'Coste regionali', items: REGK.filter(k=>coastRegTot[k]>0).map(k=>it('k:'+k,'🌊',regName(k),coastRegFound[k]+'/'+coastRegTot[k])) },
     { k:'lg', ic:'🏞️', t:'Laghi', info: 'Comuni con lo stesso nome di un lago. '+nFound(LG)+'/'+LG.length+' trovati', items: LGS.map(n=>it('lg:'+n,'🏞️',n===LG.length ? 'Tutti i laghi' : n+' laghi',n)),
       more: `<details class="sub" data-a="lgl"${openAch.has('lgl')?' open':''}><summary>Laghi trovati (${nFound(LG)})</summary><ul>${LG.filter(i=>found[i]).map(i=>[regName0(i),i]).sort((a,b)=>byIt(a[0],b[0])).map(([nm,i])=>`<li data-i="${i}">${nm}</li>`).join('')}</ul></details>` },
-    { k:'i', ic:'🏝️', t:'Isole', items: ISL.map((g,gi)=>it('i:'+gi,'🏝️',g[0],islFound(g)+'/'+g[1].length)) },
+    { k:'i', ic:'🏝️', t:'Isole', items: ISL.map((g,gi)=>it('i:'+gi,'🏝️',g[0],islFound(g)+'/'+g[1].length)), more: foundSub('il','Comuni trovati',ISL) },
     { k:'nm', ic:'🔤', t:'Nomi', info: 'Si contano solo le lettere, senza spazi né apostrofi; per i nomi bilingui vale quello italiano.', items: NMS.map(x=>it(x.id,'🔤',x.l,nFound(x.list)+'/'+x.list.length)),
       more: `<details class="sub" data-a="nml"${openAch.has('nml')?' open':''}><summary>Nomi trovati (${nFound([...NMSET])})</summary><ul>${NBYLEN.filter(i=>NMSET.has(i) && found[i]).map(i=>`<li data-i="${i}">${regName0(i)} (${NLEN[i]})</li>`).join('')}</ul></details>` },
-    { k:'w', ic:'🥾', t:'Cammini', items: CAM.map((g,gi)=>it('w:'+gi,'🥾',g[0],islFound(g)+'/'+g[1].length)) },
-    { k:'h', ic:'📜', t:'Storia', items: TG[2].list.map((g,gi)=>tg(TG[2],g,gi)) },
+    { k:'w', ic:'🥾', t:'Cammini', items: CAM.map((g,gi)=>it('w:'+gi,'🥾',g[0],islFound(g)+'/'+g[1].length)), more: foundSub('wl','Tappe trovate',CAM) },
+    { k:'h', ic:'📜', t:'Storia', items: TG[2].list.map((g,gi)=>tg(TG[2],g,gi)), more: foundSub('hl','Comuni trovati',TG[2].list) },
     { k:'ml', ic:'🗣️', t:'Minoranze linguistiche', info: 'Comuni dove la lingua della minoranza è tutelata (legge 482/1999 e statuti speciali).',
-      items: [it('ml:giro','🗣️','Giro delle minoranze',minTouched()+'/'+MLG.length,'un comune per ogni minoranza linguistica')].concat(MLG.map((g,gi)=>tg(TG[3],g,gi))) },
+      items: [it('ml:giro','🗣️','Giro delle minoranze',minTouched()+'/'+MLG.length,'un comune per ogni minoranza linguistica')].concat(MLG.map((g,gi)=>tg(TG[3],g,gi))), more: foundSub('mll','Comuni trovati',MLG) },
     { k:'cg', ic:'🏷️', t:'Stesso cognome', info: 'Tutti i comuni che finiscono allo stesso modo: Pieve di Cadore, San Vito di Cadore…',
-      items: TG[4].list.map((g,gi)=>tg(TG[4],g,gi)) },
-    { k:'mr', ic:'⚓', t:'Repubbliche marinare', items: TG[1].list.map((g,gi)=>tg(TG[1],g,gi)) },
-    { k:'f', ic:'🛂', t:'Confini', items: [it('f:giro','🛂','Giro delle frontiere',confTouched()+'/'+CONF.length,'un comune al confine con ogni Stato vicino')].concat(CONF.map((g,gi)=>tg(TG[0],g,gi))) },
+      items: TG[4].list.map((g,gi)=>tg(TG[4],g,gi)), more: foundSub('cgl','Comuni trovati',TG[4].list) },
+    { k:'mr', ic:'⚓', t:'Repubbliche marinare', items: TG[1].list.map((g,gi)=>tg(TG[1],g,gi)), more: foundSub('mrl','Comuni trovati',TG[1].list) },
+    { k:'f', ic:'🛂', t:'Confini', items: [it('f:giro','🛂','Giro delle frontiere',confTouched()+'/'+CONF.length,'un comune al confine con ogni Stato vicino')].concat(CONF.map((g,gi)=>tg(TG[0],g,gi))), more: foundSub('fl','Comuni trovati',CONF) },
     { k:'r', ic:'🥇', t:'Regioni completate', items: REGK.map(k=>it('r:'+k,'🥇',regName(k),regCount[k]+'/'+regTot[k])) },
     { k:'p', ic:'🏅', t:'Province completate', items: PROVS.map(p=>it('p:'+p,'🏅',PN[p]||p,(provFound[p]||0)+'/'+provTot[p])) },
     { k:'r25', ic:'🗺️', t:'Regioni: un quarto', items: REGK.map(k=>it('r25:'+k,'🗺️',regName(k),regCount[k]+'/'+RT[k][0])) },
