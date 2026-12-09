@@ -109,7 +109,8 @@ async function run(label, htmlFile, useFetch){
   const sortBy = s => { d.querySelector('#regsort [data-s="' + s + '"]').click(); return order(); };
   const numOf = n => { const e = [...d.querySelectorAll('#regs > .reg')].find(x => x.querySelector('.rn').textContent === n); return parseInt(e.querySelector('summary .c').textContent) || 0; };
   const pctOf = n => { const e = [...d.querySelectorAll('#regs > .reg')].find(x => x.querySelector('.rn').textContent === n); return parseInt(e.querySelector('.pc').textContent) || 0; };
-  const byPct = sortBy('pct'), byNum = sortBy('num'), byMiss = sortBy('miss'), byAz = sortBy('az');
+  const byPct = sortBy('pct'), byNum = sortBy('num'), numMode = $('regs').dataset.sort + ':' + d.querySelectorAll('#regs > .reg > summary > .c > b').length, byMiss = sortBy('miss'), missPc = [...d.querySelectorAll('#regs .pc')].map(e => e.textContent), byAz = sortBy('az');
+  const totRow = d.querySelector('#regs > .regtot'), provPc = [...d.querySelectorAll('#regs .prov .pc, #regs .prov0 .pc')];
   console.log(' side: tabs', tabs0, tabs1, '| traguardi', nDone, '+', nTodo, '=', nAll, '(', achN, '/', achT, ') | % first:', byPct[0], '| az first:', byAz[0]);
   console.log(' errors:', errors.length ? errors : 'none');
   const ok = (cond, msg) => { if (!cond) { console.error('FAIL (' + label + '): ' + msg); process.exitCode = 1; } };
@@ -123,7 +124,10 @@ async function run(label, htmlFile, useFetch){
   ok(nDone + nTodo === nAll && nAll === achT && nDone === achN && nDone > 0 && nTodo > 0, 'filtro traguardi: sbloccati + da fare = tutti');
   ok(byAz[0] === 'Abruzzo' && byAz.join() === [...byAz].sort((a,b) => a.localeCompare(b,'it')).join(), 'regioni in ordine alfabetico');
   ok(byPct.every((n,j) => j === 0 || pctOf(byPct[j-1]) >= pctOf(n)) && byMiss.length === 20, 'regioni per percentuale');
-  ok(byNum.length === 20 && byNum.every((n,j) => j === 0 || numOf(byNum[j-1]) >= numOf(n)) && numOf(byNum[0]) > 0, 'regioni per numero di comuni trovati');
+  ok(missPc.length === 1 + 20 + provPc.length && missPc.every(t => /^−[\d.]+$|^✓$/.test(t)) && missPc[0] === '−' + (7896 - +$('cnt').textContent).toLocaleString('it-IT'), 'Mancanti: al posto della percentuale quanti ne mancano (' + missPc[0] + ')');
+  ok(totRow && totRow.style.order === '-1' && totRow.querySelector('.c').textContent === $('cnt').textContent + '/7896' && /^(<1|\d+)%$/.test(totRow.querySelector('.pc').textContent), 'riga di totale Italia in cima');
+  ok(provPc.length === 110 && provPc.every(e => /^(<1|\d+)%$/.test(e.textContent)) && d.querySelectorAll('#regs .prov .c > b, #regs .prov0 .c > b').length === 110, 'percentuale e numero in evidenza anche nelle province');
+  ok(byNum.length === 20 && byNum.every((n,j) => j === 0 || numOf(byNum[j-1]) >= numOf(n)) && numOf(byNum[0]) > 0 && numMode === 'num:20' && $('regs').dataset.sort === 'az', 'regioni per numero di comuni trovati (numero in evidenza)');
   ok(before === 8, 'conteggio dopo le risposte di prova');
   ok(afterCastro === before + 2, 'omonimi: entrambi i Castro');
   ok(raf0 === '🔒' && raf1 === '⚡' && rafSaved, 'raffica: 10 comuni in pochi secondi, salvata');
