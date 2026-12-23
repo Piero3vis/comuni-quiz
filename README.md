@@ -33,6 +33,7 @@ Qualche aiuto:
 - Il punteggio delle “persone beccate”: quanti abitanti hanno i comuni che hai trovato (dati ISTAT).
 - I punti rarità: più il comune è piccolo, più vale. E obiettivi per i borghi, i microcomuni e il comune più piccolo di ogni provincia.
 - Tema chiaro e scuro.
+- Laghi e fiumi principali sulla mappa, per orientarsi (pulsante 💧 per nasconderli).
 - Suoni per i traguardi (spenti all’inizio, pulsante 🔇/🔊): una «bolla» per quelli normali, una fanfara per i più difficili, una musica più grande per una provincia o una regione completata e per i 1.000 comuni.
 - I progressi si salvano da soli: chiudi la pagina e riprendi quando vuoi, sullo stesso dispositivo e browser.
 
@@ -45,7 +46,7 @@ Il quiz è e resta gratuito, senza registrazione e senza pubblicità. Se ti dive
 ## Dati
 - Confini dei comuni: © ISTAT, tramite [openpolis/geojson-italy](https://github.com/openpolis/geojson-italy),
   licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); semplificati e modificati per il gioco.
-- Confini degli Stati (usati per calcolare la costa): [Natural Earth](https://www.naturalearthdata.com/), pubblico dominio.
+- Confini degli Stati (usati per calcolare la costa), laghi e fiumi: [Natural Earth](https://www.naturalearthdata.com/), pubblico dominio.
 - Province aggiornate al 2026, comprese le nuove province della Sardegna.
 
 ## Per chi sviluppa

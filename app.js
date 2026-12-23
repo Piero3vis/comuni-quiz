@@ -2,18 +2,19 @@
 // Carica data/map.json + data/groups.json + data/extra.json + data/facts.json + data/geo.json + data/borghi.json (oppure i dati incorporati nel file unico generato da scripts/build_single_file.py).
 
 async function loadData() {
-  let map, groups, extra, facts, geo, borghi;
+  let map, groups, extra, facts, geo, borghi, water;
   const inline = document.getElementById('data');
   if (inline) {
-    ({ map, groups, extra, facts, geo, borghi } = JSON.parse(inline.textContent));
+    ({ map, groups, extra, facts, geo, borghi, water } = JSON.parse(inline.textContent));
   } else {
-    [map, groups, extra, facts, geo, borghi] = await Promise.all([
+    [map, groups, extra, facts, geo, borghi, water] = await Promise.all([
       fetch('data/map.json').then(r => r.json()),
       fetch('data/groups.json').then(r => r.json()),
       fetch('data/extra.json').then(r => r.json()),
       fetch('data/facts.json').then(r => r.json()),
       fetch('data/geo.json').then(r => r.json()),
       fetch('data/borghi.json').then(r => r.json()),
+      fetch('data/water.json').then(r => r.json()),
     ]);
   }
   // extra.json (scripts/build_extra.py): popolazione, capoluoghi e comuni da record, con gli indici di map.json
@@ -22,6 +23,8 @@ async function loadData() {
   // geo.json (scripts/build_geo.py): confinanti (nb), mare dei comuni costieri (sea, seas), comuni delle isole (ins)
   if (geo.sea.length !== map.n.length) throw new Error('data/geo.json non allineato a map.json: rigenerarlo');
   Object.assign(map, geo);
+  // water.json (scripts/build_water.py): laghi e fiumi di Natural Earth per lo strato "acqua"
+  map.water = water;
   return withGroups(map, groups, facts, borghi);
 }
 
@@ -67,6 +70,10 @@ function withGroups(map, groups, facts, borghi) {
 const D = await loadData();
 const N = D.n.length, PAL = ['#e6194b','#3cb44b','#d4a600','#4363d8','#f58231','#911eb4','#2aa5b8','#e040a0','#8fb800','#b06a2c','#008080','#7a5cc7','#c0392b','#2e8b57','#c77d00','#3b6fb6','#a23b72','#5a8f29','#d2691e','#6a7f8f'];
 const paths = D.d.map(s => new Path2D(s)); const regPath = new Path2D(D.rb); const provPath = new Path2D(D.pb);
+// strato acqua: laghi e fiumi ritagliati sull'unione dei comuni (fuori dall'Italia e oltre la costa non si vedono)
+const landPath = new Path2D(); paths.forEach(p => landPath.addPath(p));
+const lakePath = new Path2D(D.water.lk), rivPath = new Path2D(D.water.rv.join('')), riv2Path = new Path2D(D.water.rv2.join(''));
+let waterOn = true; try{ waterOn = localStorage.getItem('comuniQuizWater') !== '0'; }catch(e){}
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const keyMap = new Map();
 D.n.forEach((nm,i) => { new Set(nm.split('/').concat(nm.includes('/')?[nm]:[])).forEach(part => { const k = norm(part); if(!k) return; if(!keyMap.has(k)) keyMap.set(k,[]); const a = keyMap.get(k); if(!a.includes(i)) a.push(i); }); });
@@ -105,12 +112,23 @@ function render(){
     else ctx.fillStyle = unf;
     ctx.fill(paths[i]); ctx.stroke(paths[i]);
   }
+  if(waterOn) drawWater(cs, unf, showAll);
   ctx.lineJoin='round'; ctx.lineWidth = 1.1/scale; ctx.strokeStyle = cs.getPropertyValue('--pline').trim(); ctx.stroke(provPath);
   ctx.lineWidth = 4.5/scale; ctx.strokeStyle = cs.getPropertyValue('--rhalo').trim(); ctx.stroke(regPath);
   ctx.lineWidth = 2/scale; ctx.strokeStyle = cs.getPropertyValue('--rline').trim(); ctx.stroke(regPath);
   // solo il contorno, più leggero di flash
   if(hl.length) for(const [w,c] of [[2.4,'#fff'],[1,'#000']]){ ctx.lineWidth = w/scale; ctx.strokeStyle = c; for(const i of hl) ctx.stroke(paths[i]); }
   if(flash>=0){ ctx.lineWidth = 2.5/scale; ctx.strokeStyle = '#fff'; ctx.stroke(paths[flash]); ctx.lineWidth = 1.2/scale; ctx.strokeStyle = '#000'; ctx.stroke(paths[flash]); }
+}
+// fiumi con spessore quasi costante sullo schermo (crescono un poco con lo zoom), laghi pieni; poi i comuni dentro un lago (Monte Isola) sopra l'acqua
+function drawWater(cs, unf, showAll){
+  const w = cs.getPropertyValue('--water').trim(), z = Math.min(2.2, Math.max(1, Math.sqrt(scale/minScale)/2));
+  ctx.save(); ctx.clip(landPath); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = w;
+  ctx.lineWidth = 0.9*z/scale; ctx.stroke(riv2Path); ctx.lineWidth = 1.4*z/scale; ctx.stroke(rivPath);
+  ctx.fillStyle = w; ctx.fill(lakePath, 'evenodd'); ctx.lineWidth = 0.6/scale; ctx.strokeStyle = cs.getPropertyValue('--shore').trim(); ctx.stroke(lakePath);
+  ctx.restore();
+  ctx.lineWidth = Math.max(0.35/scale, Math.min(1.2/scale, 0.6/scale*Math.max(1,scale/minScale/6))); ctx.strokeStyle = cs.getPropertyValue('--stroke').trim();
+  for(const i of D.water.isl){ ctx.fillStyle = found[i] ? PAL[D.r[i]] : showAll ? PAL[D.r[i]] + '80' : unf; ctx.fill(paths[i]); ctx.stroke(paths[i]); }
 }
 function zoomAt(f,cx,cy){ hideInfo(); const ns = Math.max(minScale*.9, Math.min(minScale*400, scale*f)); const k = ns/scale; ox = cx-(cx-ox)*k; oy = cy-(cy-oy)*k; scale = ns; draw(); }
 cv.addEventListener('wheel',e=>{ e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY*0.0015), e.clientX-r.left, e.clientY-r.top); },{passive:false});
@@ -666,6 +684,9 @@ document.querySelectorAll('.tabs button[role=tab]').forEach(b => b.onclick = () 
   document.querySelectorAll('.tabs button[role=tab]').forEach(x => { const on = x===b; x.setAttribute('aria-selected', on); $(x.getAttribute('aria-controls')).hidden = !on; });
 });
 function showSnd(){ const b = $('snd'), l = 'Suoni dei traguardi: '+(sndOn ? 'accesi' : 'spenti'); b.textContent = sndOn ? '🔊' : '🔇'; b.title = l; b.setAttribute('aria-label', l); b.setAttribute('aria-pressed', sndOn); }
+function showWater(){ const b = $('water'), l = 'Laghi e fiumi: '+(waterOn ? 'visibili' : 'nascosti'); b.title = l; b.setAttribute('aria-label', l); b.setAttribute('aria-pressed', waterOn); }
+$('water').onclick = ()=>{ waterOn = !waterOn; try{ if(waterOn) localStorage.removeItem('comuniQuizWater'); else localStorage.setItem('comuniQuizWater', '0'); }catch(e){} showWater(); draw(); };
+showWater();
 $('snd').onclick = ()=>{
   sndOn = !sndOn; try{ if(sndOn) localStorage.setItem('comuniQuizSound', '1'); else localStorage.removeItem('comuniQuizSound'); }catch(e){}
   showSnd(); playSnd('ach'); if(running) $('inp').focus();

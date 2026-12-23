@@ -10,7 +10,7 @@ async function run(label, htmlFile, useFetch){
   const errors = [];
   const dom = new JSDOM(html, { runScripts: 'dangerously', resources: noCount(), url: 'http://localhost/', pretendToBeVisual: true,
     beforeParse(w){
-      w.Path2D = class { constructor(){} };
+      w.Path2D = class { constructor(){} addPath(){} };
       const noop = new Proxy(function(){}, { get: (t,k)=> k==='isPointInPath' ? ()=>false : (k==='measureText'? ()=>({width:0}) : noop), apply: ()=>undefined, set: ()=>true });
       w.HTMLCanvasElement.prototype.getContext = ()=>noop;
       w.document.createElement.bind(w.document);
@@ -162,7 +162,7 @@ async function run(label, htmlFile, useFetch){
   const foot = d.querySelector('.foot'), links = [...foot.querySelectorAll('a')].map(a=>a.href);
   ok(/ISTAT/.test(foot.textContent) && /semplificati e modificati/.test(foot.textContent), 'attribuzione ISTAT');
   ok(links.includes('https://github.com/openpolis/geojson-italy') && links.includes('https://creativecommons.org/licenses/by/4.0/deed.it'), 'link openpolis e licenza CC BY 4.0');
-  ok(/Natural Earth/.test(foot.textContent) && /pubblico dominio/.test(foot.textContent), 'credito Natural Earth');
+  ok(/Natural Earth/.test(foot.textContent) && /laghi e fiumi/.test(foot.textContent) && /pubblico dominio/.test(foot.textContent), 'credito Natural Earth (anche laghi e fiumi)');
   ok(/Nessun cookie/.test(foot.textContent) && d.cookie === '', 'nessun cookie');
   const ext = [...d.querySelectorAll('script[src]')];
   ok(/GoatCounter/.test(foot.textContent) && /in forma anonima/.test(foot.textContent), 'footer: contatore di visite anonimo dichiarato');
@@ -206,7 +206,7 @@ async function runTimer(){
   const html = fs.readFileSync(path.join(root, 'dist/quiz.html'), 'utf8');
   const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'http://localhost/', pretendToBeVisual: true,
     beforeParse(w){
-      w.Path2D = class {};
+      w.Path2D = class { addPath(){} };
       const noop = new Proxy(function(){}, { get: (t,k)=> k==='isPointInPath' ? ()=>false : (k==='measureText'? ()=>({width:0}) : noop), apply: ()=>undefined, set: ()=>true });
       w.HTMLCanvasElement.prototype.getContext = ()=>noop;
       w.localStorage.clear(); w.localStorage.setItem('comuniQuizV1', JSON.stringify({ f: [0, 1], t: 65000, a: ['raffica', 'sconosciuta'] }));
@@ -237,7 +237,7 @@ async function runGiveUp(){
     const errors = [];
     const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'http://localhost/', pretendToBeVisual: true,
       beforeParse(w){
-        w.Path2D = class {};
+        w.Path2D = class { addPath(){} };
         // finto Web Audio: conta le note suonate (w.notes)
         if(o.audio){ w.notes = []; const node = () => ({ connect(){}, start(){}, stop(){}, frequency: { value: 0, setValueAtTime(){}, exponentialRampToValueAtTime(){} }, detune: {}, gain: { value: 0, setValueAtTime(){}, exponentialRampToValueAtTime(){} } });
           w.AudioContext = class { constructor(){ this.currentTime = 0; this.state = 'running'; this.destination = {}; this.sampleRate = 8000; } createOscillator(){ const n = node(); w.notes.push(n); return n; } createGain(){ return node(); } createBiquadFilter(){ return node(); } createDynamicsCompressor(){ return node(); } createBufferSource(){ return node(); } createBuffer(c, n){ const d = new Float32Array(n); return { getChannelData: () => d }; } }; }
@@ -245,7 +245,7 @@ async function runGiveUp(){
         const noop = new Proxy(function(){}, { get: (t,k)=> k==='isPointInPath' ? ()=>false : (k==='measureText'? ()=>({width:0}) : noop), apply: ()=>undefined, set: ()=>true });
         w.HTMLCanvasElement.prototype.getContext = ()=>noop; w.confirm = ()=>true;
         w.addEventListener('error', e=>errors.push(e.message));
-        w.localStorage.clear(); if(o.snd) w.localStorage.setItem('comuniQuizSound', '1'); if(saved) w.localStorage.setItem('comuniQuizV1', saved); if(o.noteOff) w.localStorage.setItem('comuniQuizMobileNote', '1');
+        w.localStorage.clear(); if(o.snd) w.localStorage.setItem('comuniQuizSound', '1'); if(saved) w.localStorage.setItem('comuniQuizV1', saved); if(o.noteOff) w.localStorage.setItem('comuniQuizMobileNote', '1'); if(o.water) w.localStorage.setItem('comuniQuizWater', o.water);
       }});
     await new Promise(r=>setTimeout(r,1500));
     const w = dom.window, d = w.document, $ = id=>d.getElementById(id);
@@ -302,6 +302,14 @@ async function runGiveUp(){
   p = await open(JSON.stringify({ f: ts, t: 1000 }), { audio: true, snd: true }); guess(p, 'muggia'); const big = p.w.notes.length; p.w.notes.length = 0; guess(p, 'arcade'); const arc = p.w.notes.length; p.dom.window.close();
   const roma = mj.n.indexOf('Roma'), f999 = mj.n.map((_,i)=>i).filter(i=>i!==roma && mj.p[i]!=='RM').slice(0, 999);
   p = await open(JSON.stringify({ f: f999, t: 1000 }), { audio: true, snd: true }); guess(p, 'roma'); const mille = p.w.notes.length; p.dom.window.close();
+  // strato acqua (laghi e fiumi): acceso di default, 💧 lo spegne e lo ricorda in comuniQuizWater; Monte Isola ridisegnata sopra il lago
+  const wj = JSON.parse(fs.readFileSync(path.join(root, 'data/water.json'), 'utf8')), inl = JSON.parse(html.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/)[1].replace(/<\\\//g, '</'));
+  p = await open(); const wb = () => [p.$('water').getAttribute('aria-pressed'), p.$('water').title, p.w.localStorage.getItem('comuniQuizWater')].join(',');
+  const wOn = wb(); p.$('water').click(); const wOff = wb(); p.$('water').click(); const wBack = wb(); p.dom.window.close();
+  p = await open(null, { water: '0' }); const wReload = wb(); const wErr = p.errors.length; p.dom.window.close();
+  console.log('acqua:', wOn, '|', wOff, '|', wBack, '| ricaricata', wReload, '| laghi', wj.lk.split('M').length - 1, 'fiumi', wj.rv.length + '+' + wj.rv2.length);
+  ok(wOn === 'true,Laghi e fiumi: visibili,' && wOff === 'false,Laghi e fiumi: nascosti,0' && wBack === wOn && wReload === 'false,Laghi e fiumi: nascosti,0' && !wErr, 'strato acqua: pulsante, etichette e scelta ricordata');
+  ok(wj.isl.map(i => mj.n[i]).includes('Monte Isola') && inl.water && inl.water.lk === wj.lk && inl.water.isl.length === wj.isl.length, 'strato acqua: dati incorporati, Monte Isola isola lacustre');
   console.log('suoni: spenti', off, '| acceso', on, '| Roma (record)', small, '| di nuovo', quiet, '| provincia completa', big, '| Arcade', arc, '| 1000 comuni', mille);
   ok(off === '🔇,false,0' && on === '🔊,1,1' && quiet === 0 && small === 1 && big === 23 && arc === 9 && mille === 49, 'suoni: spenti di default, bolla per i traguardi, Vittoria 8-bit per la provincia, Livello superato per Arcade, Arpa e coro per i 1000');
   console.log('avviso telefono: computer', deskNote, '| telefono', phoneNote, '| chiuso', closed, '| dopo', again);
@@ -329,7 +337,7 @@ async function runFacts(){
   const html = fs.readFileSync(path.join(root, 'dist/quiz.html'), 'utf8'), errors = [];
   const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'http://localhost/', pretendToBeVisual: true,
     beforeParse(w){
-      w.Path2D = class { constructor(s){ this.s = s; } };
+      w.Path2D = class { constructor(s){ this.s = s; } addPath(){} };
       const noop = new Proxy(function(){}, { get: (t,k)=> k==='isPointInPath' ? (p => !!p && p.s === w.hit) : (k==='measureText'? ()=>({width:0}) : noop), apply: ()=>undefined, set: ()=>true });
       w.HTMLCanvasElement.prototype.getContext = ()=>noop; w.HTMLElement.prototype.setPointerCapture = ()=>{};
       w.addEventListener('error', e=>errors.push(e.message)); w.localStorage.clear();
@@ -374,7 +382,7 @@ async function runChallenges(){
   const open = async saved => {
     const errors = [], dom = new JSDOM(html, { runScripts: 'dangerously', url: 'http://localhost/', pretendToBeVisual: true,
       beforeParse(w){
-        w.Path2D = class {};
+        w.Path2D = class { addPath(){} };
         const noop = new Proxy(function(){}, { get: (t,k)=> k==='isPointInPath' ? ()=>false : (k==='measureText'? ()=>({width:0}) : noop), apply: ()=>undefined, set: ()=>true });
         w.HTMLCanvasElement.prototype.getContext = ()=>noop; w.addEventListener('error', e=>errors.push(e.message));
         const st = w.setTimeout.bind(w); w.setTimeout = (f, ms, ...a) => st(f, 0, ...a);   // gli avvisi in coda si mostrano subito
@@ -635,7 +643,7 @@ async function runBig(){
   const html = fs.readFileSync(path.join(root, 'dist/quiz.html'), 'utf8'), errors = [];
   const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'http://localhost/', pretendToBeVisual: true,
     beforeParse(w){
-      w.Path2D = class {};
+      w.Path2D = class { addPath(){} };
       const noop = new Proxy(function(){}, { get: (t,k)=> k==='isPointInPath' ? ()=>false : (k==='measureText'? ()=>({width:0}) : noop), apply: ()=>undefined, set: ()=>true });
       w.HTMLCanvasElement.prototype.getContext = ()=>noop; w.addEventListener('error', e=>errors.push(e.message));
       w.localStorage.clear(); w.localStorage.setItem('comuniQuizV1', JSON.stringify({ f, t: 1000 }));
