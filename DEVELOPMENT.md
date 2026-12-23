@@ -44,12 +44,14 @@ app.js                all the logic: loading, canvas map, quiz, side panel, achi
 data/map.json         generated map data (see CLAUDE.md for the format)
 data/extra.json       generated ISTAT data aligned to map.json: population, capoluoghi, record comuni, the 100 largest by area
 data/geo.json         generated from map.json: neighbouring comuni, sea of each coastal comune, island comuni
+data/water.json       generated lakes and main rivers (Natural Earth) for the optional water layer, plus the comuni inside a lake
 data/groups.json      groups listed by comune name: islands, cammini, history, maritime republics, linguistic minorities (by hand, with sources), borders (scripts/border_comuni.py)
 data/borghi.json      the comuni of "I Borghi più belli d’Italia" by region (by hand from borghipiubelliditalia.it/borghi/, dated; frazioni listed under their comune in `fraz`)
 data/facts.json       short curiosità by comune name, shown in the map box (as a clue before the comune is found) and as a toast when the comune is found
 scripts/build_data.py regenerates data/map.json from the open data sources
 scripts/build_extra.py         regenerates data/extra.json (ISTAT population 2025, capoluoghi flag, records)
 scripts/build_geo.py           regenerates data/geo.json from data/map.json (stdlib only)
+scripts/build_water.py         regenerates data/water.json from Natural Earth lakes and rivers (stdlib only)
 scripts/build_single_file.py   builds dist/quiz.html (CSS, JS and data inlined)
 scripts/check_istat.py         compares comuni and provinces with the current ISTAT list
 scripts/border_comuni.py       comuni on each foreign border (shapely), writes "confini" in data/groups.json
@@ -85,6 +87,13 @@ python3 scripts/build_geo.py        # -> data/geo.json; lists comuni whose coast
 ```
 Sea cut points (in `sea_of()`): Piombino (Ligure/Tirreno), Santa Maria di Leuca (Adriatico/Ionio), Strait of Messina (Villa San Giovanni Tirreno,
 Reggio and Messina Ionio), Capo Passero (Ionio/Canale di Sicilia), Capo Lilibeo (Tirreno/Canale), Capo Teulada (Tirreno/Mar di Sardegna); Calabria by province and longitude.
+
+**Rebuild the water layer** (lakes and rivers; stdlib only, downloads four Natural Earth files into `scripts/cache/` the first time). Run it again after every `build_data.py`:
+```bash
+python3 scripts/build_water.py      # -> data/water.json; prints lakes, rivers and the comuni inside a lake (Monte Isola)
+```
+Features are chosen by geometry, not by name: some Natural Earth names are wrong (Maggiore is labelled "Lago di Como"). The page clips the layer to the comuni, so what lies outside Italy never shows.
+Natural Earth is coarse when zoomed in and misses some rivers (Brenta, Tagliamento, Isonzo) and small lakes; a finer source such as OpenStreetMap would need an ODbL credit in the footer.
 
 **Single file** (handy for sharing or for hosts that take one HTML file):
 ```bash
@@ -128,7 +137,7 @@ Note that saved progress belongs to the exact address the page is served from: a
 - Municipal boundaries: © ISTAT, via [openpolis/geojson-italy](https://github.com/openpolis/geojson-italy), licensed
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (licence checked on 2026-11-02). Simplified to 4%, reprojected and quantised,
   so the footer says "semplificati e modificati". CC BY requires the credit, the licence link and the change notice: keep them in the footer.
-- State borders (used to compute the coast and the border comuni): [Natural Earth](https://www.naturalearthdata.com/), public domain.
+- State borders (used to compute the coast and the border comuni), lakes and rivers: [Natural Earth](https://www.naturalearthdata.com/), public domain.
 
 ## Ideas
 - Curiosità: replace the Cefalù fact; add Cortina sulla Strada del Vino ("Piccola Venezia", flooded by the Adige before the 19th-century river works), with a source.
