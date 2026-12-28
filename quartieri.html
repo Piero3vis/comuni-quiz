@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quartieri delle città</title>
+<!-- stesso tema del quiz dei comuni (localStorage['comuniQuizTheme']), applicato prima del primo disegno -->
+<script>try{const t=localStorage.getItem('comuniQuizTheme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+<style>
+:root{--bg:#f6f5f1;--panel:#fff;--text:#1b1b1a;--muted:#6b6a66;--line:#d9d7cf;--accent:#1f6f4a;--map-bg:#e9eef2;--nb:#e2e4e1;--nbline:rgba(0,0,0,.22);--unf:#cfd3d6;--stroke:rgba(0,0,0,.35);--edge:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--map-bg:#1a2329;--nb:#272c2f;--nbline:rgba(255,255,255,.16);--unf:#3a4247;--stroke:rgba(255,255,255,.3);--edge:#fff}}
+:root[data-theme="dark"]{--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--map-bg:#1a2329;--nb:#272c2f;--nbline:rgba(255,255,255,.16);--unf:#3a4247;--stroke:rgba(255,255,255,.3);--edge:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+a.btn{font-weight:600;padding:9px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;white-space:nowrap}a.btn:hover{filter:brightness(1.1)}
+:root[data-theme="dark"] a.btn{color:#0d1a13}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) a.btn{color:#0d1a13}}
+.bar{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;flex-wrap:wrap}
+input{flex:1;min-width:200px;font:inherit;font-size:17px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+.stat b{font-size:18px}.stat small{display:block;color:var(--muted);font-size:11px}
+.main{display:grid;grid-template-columns:1fr 310px;gap:12px;margin-top:12px}
+#box{position:relative;height:74vh;min-height:420px;background:var(--map-bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;max-height:74vh}
+.side h3{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between}
+.bar2{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:10px}.bar2 i{display:block;height:100%;background:var(--accent);width:0}
+.side ul{list-style:none;margin:0;padding:0;font-size:14px}.side li{padding:3px 0;border-bottom:1px solid var(--line);cursor:default}.side li:last-child{border:0}
+.side li .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.side li.miss{color:var(--muted)}
+#msg{min-height:20px;font-size:13px;color:var(--muted);margin-top:6px}
+.note{font-size:12px;color:var(--muted);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.note a{color:inherit}
+#info{position:absolute;display:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;max-width:250px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5}
+#info .m{color:var(--muted)}
+#tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-size:13px;display:none;max-width:260px}
+@media(max-width:760px){.main{grid-template-columns:1fr}#box{height:60vh}.side{max-height:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="ttl">Quartieri</h1>
+  <p class="sub" id="sub"></p>
+  <div class="bar">
+    <input id="inp" placeholder="Scrivi un quartiere…" autocomplete="off" spellcheck="false">
+    <div class="stat"><b id="cnt">0</b> / <b id="tot">0</b><small id="unit">trovati</small></div>
+    <a class="btn" href="./">← Torna ai comuni</a>
+  </div>
+  <div id="msg"></div>
+  <div class="main">
+    <div id="box"><canvas id="cv"></canvas><div id="tip"></div><div id="info"></div></div>
+    <div class="side">
+      <h3><span>Trovati</span><span id="pct">0%</span></h3>
+      <div class="bar2"><i id="pbar"></i></div>
+      <ul id="list"></ul>
+      <div class="note" id="note"></div>
+    </div>
+  </div>
+</div>
+<script>
+(async () => {
+// città dall'indirizzo (quartieri.html?c=milano); dati in data/quartieri/<c>.json (testi della pagina compresi)
+const C = (new URLSearchParams(location.search).get('c') || 'milano').replace(/[^a-z]/g, '');
+const D = await fetch('data/quartieri/' + C + '.json').then(r => r.json());
+const $ = id => document.getElementById(id);
+document.title = 'Quartieri di ' + D.city; $('ttl').textContent = 'Quartieri di ' + D.city; $('sub').textContent = D.sub; $('note').innerHTML = D.note; $('unit').textContent = D.unit;
+const cv = $('cv'), ctx = cv.getContext('2d'), box = $('box');
+const PAL = ['#e6194b','#3cb44b','#d4a600','#4363d8','#f58231','#911eb4','#2aa5b8','#e040a0','#8fb800','#b06a2c','#008080','#7a5cc7','#c0392b','#2e8b57','#c77d00','#3b6fb6','#a23b72','#5a8f29','#d2691e','#6a7f8f'];
+const N = D.nil.length, paths = D.nil.map(z => new Path2D(z.d)), comune = new Path2D(D.comune);
+// comuni confinanti: grigi e senza nome, colorati come nel quiz (colore della regione) se già trovati là
+let qz = new Set(); const readQuiz = () => { try{ const s = JSON.parse(localStorage.getItem('comuniQuizV1') || 'null'); qz = new Set(s && Array.isArray(s.f) ? s.f : []); }catch(e){ qz = new Set(); } }; readQuiz();
+const nbs = D.nb.map(n => ({ n: n.n, i: n.i, r: n.r, p: new Path2D(n.d) }));
+// colore: zone vicine con colori diversi (greedy sui centri piu' vicini), come le regioni del quiz
+const col = D.nil.map(() => -1);
+D.nil.map((z,i)=>i).sort((a,b)=>D.nil[b].a-D.nil[a].a).forEach(i => {
+  const near = D.nil.map((z,j)=>[Math.hypot(z.c[0]-D.nil[i].c[0], z.c[1]-D.nil[i].c[1]), j]).filter(([,j])=>j!==i).sort((a,b)=>a[0]-b[0]).slice(0,7).map(([,j])=>col[j]);
+  col[i] = PAL.findIndex((_,k) => !near.includes(k)); if(col[i] < 0) col[i] = i % PAL.length; });
+
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const LW = new Set(['di','del','della','dei','delle','degli','dello','de','d','da','dal','in','a','al','all','sul','sulla','nel','il','la','lo','e','quartiere','qre']);
+const lk = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !LW.has(w)).join('');
+// ogni parte del nome, senza «Quartiere», e gli alias; un nome in due zone (Musocco, Aurelio) le riempie entrambe
+const keys = new Map(), loose = new Map(), put = (m, k, i) => { if(!k) return; if(!m.has(k)) m.set(k, []); if(!m.get(k).includes(i)) m.get(k).push(i); };
+D.nil.forEach((z,i) => { for(const s of [z.n, ...z.parts, ...z.parts.map(p => p.replace(/^Quartiere /, '')), ...z.alias]){ put(keys, norm(s), i); put(loose, lk(s), i); } });
+const found = new Uint8Array(N); let count = 0, flash = [];
+// progressi in localStorage['comuniQuizQuartieri'] = { <città>: { f: [id], s: { id: nome scritto } } }: la mappa dei comuni li legge
+const KEY = 'comuniQuizQuartieri', said = [];
+function store(){ try{ const all = JSON.parse(localStorage.getItem(KEY) || '{}'); all[C] = { f: D.nil.map((z,i)=>found[i] ? z.id : -1).filter(x=>x>=0), s: Object.fromEntries(D.nil.map((z,i)=>[z.id, said[i]]).filter(([,v])=>v)) }; localStorage.setItem(KEY, JSON.stringify(all)); }catch(e){} }
+try{ const s = (JSON.parse(localStorage.getItem(KEY) || '{}'))[C]; if(s){ D.nil.forEach((z,i) => { if(s.f.includes(z.id)){ found[i] = 1; count++; said[i] = s.s && s.s[z.id]; } }); } }catch(e){}
+
+function ptsOf(d){ const out = []; for(const seg of d.split('z').filter(Boolean)){ const m = seg.match(/^M(-?\d+) (-?\d+)l?(.*)$/); if(!m) continue; let x = +m[1], y = +m[2]; out.push([x,y]); if(m[3]){ const v = m[3].trim().split(' ').map(Number); for(let k=0;k+1<v.length;k+=2){ x+=v[k]; y+=v[k+1]; out.push([x,y]); } } } return out; }
+const cp = ptsOf(D.comune), bb = [Math.min(...cp.map(p=>p[0])), Math.min(...cp.map(p=>p[1])), Math.max(...cp.map(p=>p[0])), Math.max(...cp.map(p=>p[1]))];
+
+let W, H, dpr, scale, ox, oy, minScale;
+function fit(){ const m = 24; scale = minScale = Math.min((W-2*m)/(bb[2]-bb[0]), (H-2*m)/(bb[3]-bb[1])); ox = W/2-(bb[0]+bb[2])/2*scale; oy = H/2-(bb[1]+bb[3])/2*scale; }
+function size(){ const r = box.getBoundingClientRect(); dpr = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W*dpr; cv.height = H*dpr; }
+let raf = 0; const draw = () => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function render(){
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy); ctx.lineJoin = 'round';
+  const nbf = css('--nb'); ctx.strokeStyle = css('--nbline'); ctx.lineWidth = 1/scale;
+  for(const n of nbs){ ctx.fillStyle = qz.has(n.i) ? PAL[n.r] : nbf; ctx.fill(n.p); ctx.stroke(n.p); }
+  // sotto le zone il comune ISTAT (copre le fessure con i confinanti semplificati), poi il bordo esterno: tratto spesso di tutte le zone, coperto dai riempimenti
+  ctx.fillStyle = nbf; ctx.fill(comune);
+  ctx.strokeStyle = css('--edge'); ctx.lineWidth = 4/scale; paths.forEach(p => ctx.stroke(p));
+  const unf = css('--unf');
+  ctx.strokeStyle = css('--stroke'); ctx.lineWidth = 0.8/scale;
+  D.nil.forEach((z,i) => { ctx.fillStyle = found[i] ? PAL[col[i]] : unf; ctx.fill(paths[i]); ctx.stroke(paths[i]); });
+  // contorno bianco e nero, come nel quiz: zona appena trovata o ritrovata, voce della lista sotto il mouse, zona cliccata
+  for(const i of flash){ ctx.lineWidth = 2.5/scale; ctx.strokeStyle = '#fff'; ctx.stroke(paths[i]); ctx.lineWidth = 1.2/scale; ctx.strokeStyle = '#000'; ctx.stroke(paths[i]); }
+}
+
+function side(){
+  const rows = D.nil.map((z,i)=>[z,i]).filter(([,i]) => found[i]);
+  $('list').innerHTML = rows.map(([z,i]) => `<li data-i="${i}"><span class="sw" style="background:${PAL[col[i]]}"></span>${z.n}</li>`).join('') + (count === N ? '' : `<li class="miss">${N-count} da trovare</li>`);
+  $('cnt').textContent = count; $('tot').textContent = N;
+  const p = count === N ? 100 : Math.floor(100*count/N); $('pct').textContent = (count && !p ? '<1' : p) + '%'; $('pbar').style.width = (100*count/N) + '%';
+}
+$('list').addEventListener('mouseover', e => { const li = e.target.closest('li[data-i]'); flash = li ? [+li.dataset.i] : []; draw(); });
+$('list').addEventListener('mouseleave', () => { flash = []; draw(); });
+
+let flashT = 0; const blink = ids => { flash = ids; draw(); clearTimeout(flashT); flashT = setTimeout(() => { flash = []; draw(); }, 1500); };
+$('inp').addEventListener('input', () => {
+  const v = $('inp').value; if(!v.trim()) return;
+  const hit = keys.get(norm(v)) || loose.get(lk(v)); if(!hit) return;
+  $('inp').value = '';
+  const nw = hit.filter(i => !found[i]);
+  if(!nw.length){ $('msg').textContent = 'Già trovato: ' + hit.map(i => D.nil[i].n).join(', '); hideInfo(); blink(hit); return; }
+  const typed = v.trim(), nice = i => [...D.nil[i].parts, ...D.nil[i].alias].find(s => norm(s) === norm(typed) || norm(s.replace(/^Quartiere /, '')) === norm(typed) || lk(s) === lk(typed));
+  nw.forEach(i => { found[i] = 1; count++; said[i] = nice(i) ? nice(i).replace(/^Quartiere /, '') : D.nil[i].parts[0]; });
+  $('msg').textContent = 'Trovato: ' + nw.map(i => D.nil[i].n).join(' e ') + (count === N ? ' — tutta ' + D.city + '! 🎉' : '');
+  hideInfo(); store(); side(); blink(nw);
+});
+$('inp').addEventListener('keydown', e => { if(e.key === 'Enter' && $('inp').value.trim()) $('msg').textContent = 'Nessun quartiere si chiama così'; });
+
+cv.addEventListener('wheel', e => { e.preventDefault(); hideInfo(); const r = cv.getBoundingClientRect(), cx = e.clientX-r.left, cy = e.clientY-r.top, ns = Math.max(minScale*.8, Math.min(minScale*15, scale*Math.exp(-e.deltaY*.0015))), k = ns/scale; ox = cx-(cx-ox)*k; oy = cy-(cy-oy)*k; scale = ns; draw(); }, { passive: false });
+// come nella mappa dei comuni: il nome solo al passaggio del mouse sulle zone trovate (e sui confinanti trovati nel quiz); un clic apre il riquadro, con l'indizio se la zona manca
+let drag = null, moved = 0, sel = -1;
+const at = (x, y) => { const wx = (x-ox)/scale, wy = (y-oy)/scale; ctx.setTransform(1,0,0,1,0,0); return [paths.findIndex(p => ctx.isPointInPath(p, wx, wy)), nbs.findIndex(n => ctx.isPointInPath(n.p, wx, wy))]; };
+function hideInfo(){ $('info').style.display = 'none'; if(sel >= 0){ sel = -1; flash = []; draw(); } }
+function clickAt(x, y){
+  hideInfo(); const [i] = at(x, y); if(i < 0) return;
+  const z = D.nil[i], info = $('info'), first = z.parts[0].replace(/^Quartiere /, ''), letters = first.replace(/[^A-Za-zÀ-ÿ]/g, '').length;
+  sel = i; flash = [i]; draw();
+  info.innerHTML = found[i] ? '<b>' + z.n + '</b>' + (said[i] && said[i] !== z.parts[0] ? '<div class="m">trovato come «' + said[i] + '»</div>' : '')
+    : '<div class="m">Da trovare' + (z.parts.length > 1 ? ' · ha ' + z.parts.length + ' nomi' : '') + '</div><div>' + (z.parts.length > 1 ? 'il primo ' : '') + 'inizia con «' + first[0] + '» · ' + letters + ' lettere</div>';
+  info.style.display = 'block';
+  info.style.left = Math.max(6, Math.min(x+12, W-info.offsetWidth-6)) + 'px'; info.style.top = Math.max(6, Math.min(y+12, H-info.offsetHeight-6)) + 'px';
+}
+cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; moved = 0; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointerup', e => { const click = drag && moved < 6; drag = null; if(click){ const r = cv.getBoundingClientRect(); clickAt(e.clientX-r.left, e.clientY-r.top); } });
+cv.addEventListener('pointermove', e => {
+  if(drag){ moved += Math.abs(e.clientX-drag[0]) + Math.abs(e.clientY-drag[1]); if(moved >= 6) hideInfo(); ox += e.clientX-drag[0]; oy += e.clientY-drag[1]; drag = [e.clientX, e.clientY]; draw(); return; }
+  const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top, tip = $('tip'), [j, k] = at(x, y);
+  const t = j >= 0 ? (found[j] ? D.nil[j].n : '') : k >= 0 && qz.has(nbs[k].i) ? nbs[k].n : '';
+  if(t){ tip.textContent = t; tip.style.display = 'block'; tip.style.left = Math.min(x+12, W-270)+'px'; tip.style.top = (y+12)+'px'; } else tip.style.display = 'none';
+});
+cv.addEventListener('pointerleave', () => $('tip').style.display = 'none');
+addEventListener('resize', () => { size(); fit(); draw(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+// il tema o i comuni trovati cambiati nel quiz aperto in un'altra scheda
+addEventListener('storage', e => { if(e.key === 'comuniQuizTheme'){ const t = e.newValue; if(t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; draw(); } if(e.key === 'comuniQuizV1'){ readQuiz(); draw(); } });
+size(); fit(); side(); draw();
+})();
+</script>
+</body>
+</html>
