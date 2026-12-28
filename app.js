@@ -85,6 +85,14 @@ const found = new Uint8Array(N);
 let foundCount = 0, running = false, elapsed = 0, t0 = 0, timer = null, gaveUp = false, flash = -1;
 const $ = id => document.getElementById(id);
 $('tot').textContent = N;
+// sottogioco dei quartieri (quartieri.html?c=…): si apre quando la città è trovata; i progressi stanno in localStorage['comuniQuizQuartieri'], qui solo letti
+const QCITY = [['milano','Milano',88], ['roma','Roma',115], ['napoli','Napoli',10]].map(([c,nm,n]) => ({ c, i: D.n.indexOf(nm), n }));
+let qProg = {}; const qRead = () => { try{ qProg = JSON.parse(localStorage.getItem('comuniQuizQuartieri') || '{}') || {}; }catch(e){ qProg = {}; } }; qRead();
+const qIds = q => new Set(qProg[q.c] && Array.isArray(qProg[q.c].f) ? qProg[q.c].f : []);
+const qLink = (q, txt) => `<a class="qlink" href="quartieri.html?c=${q.c}">${txt}</a>`;
+// contorni dei quartieri per la vista in sola lettura: caricati la prima volta che la città trovata viene disegnata
+const qGeo = {};
+function qLoad(q){ qGeo[q.c] = 'loading'; if(typeof fetch !== 'function'){ qGeo[q.c] = 'none'; return; } fetch('data/quartieri/'+q.c+'.json').then(r=>r.json()).then(d=>{ qGeo[q.c] = { nil: d.nil.map(z=>({ id: z.id, p: new Path2D(z.d) })), bb: bboxOf(q.i) }; draw(); }).catch(()=>{ qGeo[q.c] = 'none'; }); }
 
 // ---- canvas / view ----
 const cv = $('cv'), ctx = cv.getContext('2d'), box = $('mapbox');
@@ -113,6 +121,10 @@ function render(){
     ctx.fill(paths[i]); ctx.stroke(paths[i]);
   }
   if(waterOn) drawWater(cs, unf, showAll);
+  // quartieri delle città trovate, solo da vicino: contorni sottili e attenuati quelli che mancano nel sottogioco (a città completa resta il colore pieno)
+  for(const q of QCITY){ if(!found[q.i]) continue; if(!qGeo[q.c]){ qLoad(q); continue; } const g = qGeo[q.c]; if(typeof g === 'string' || (g.bb[2]-g.bb[0])*scale < 160) continue;
+    ctx.save(); ctx.clip(paths[q.i]); const ids = qIds(q); ctx.fillStyle = cs.getPropertyValue('--qfill').trim(); for(const z of g.nil) if(!ids.has(z.id)) ctx.fill(z.p);
+    ctx.lineWidth = 0.7/scale; ctx.strokeStyle = cs.getPropertyValue('--qline').trim(); for(const z of g.nil) ctx.stroke(z.p); ctx.restore(); }
   ctx.lineJoin='round'; ctx.lineWidth = 1.1/scale; ctx.strokeStyle = cs.getPropertyValue('--pline').trim(); ctx.stroke(provPath);
   ctx.lineWidth = 4.5/scale; ctx.strokeStyle = cs.getPropertyValue('--rhalo').trim(); ctx.stroke(regPath);
   ctx.lineWidth = 2/scale; ctx.strokeStyle = cs.getPropertyValue('--rline').trim(); ctx.stroke(regPath);
@@ -172,7 +184,8 @@ function clickAt(x,y){
   const base = D.n[i].split('/')[0], reg = D.regs[D.r[i]].split('/')[0], letters = base.replace(/[^A-Za-z\u00C0-\u00FF]/g,'').length;
   flash = i; draw();
   const known = found[i]||gaveUp, fact = D.fact.get(i);
-  if(known){ info.innerHTML = '<b>'+D.n[i]+'</b> ('+D.p[i]+') · '+reg+'<div style="color:var(--muted)">👥 '+fmtN(D.pop[i])+' abitanti · 💎 '+RAR[i]+' punti rarità</div>'; }
+  if(known){ info.innerHTML = '<b>'+D.n[i]+'</b> ('+D.p[i]+') · '+reg+'<div style="color:var(--muted)">👥 '+fmtN(D.pop[i])+' abitanti · 💎 '+RAR[i]+' punti rarità</div>';
+    const q = QCITY.find(q=>q.i===i); if(q) info.insertAdjacentHTML('beforeend', '<div style="margin-top:6px">'+qLink(q, '🏙️ Gioca i quartieri: '+qIds(q).size+'/'+q.n+' →')+'</div>'); }
   else { info.innerHTML = '<div style="color:var(--muted)">'+reg+' · '+D.p[i]+'</div><div id="infoMain">Non ancora trovato · inizia con «'+base[0]+'» · '+letters+' lettere</div><button id="reveal" style="margin-top:6px;padding:4px 10px">Rivela nome</button>'; info.querySelector('#reveal').onclick = ()=>{ info.querySelector('#infoMain').innerHTML = '<b>'+base+'</b>'; info.querySelector('#reveal').remove(); }; }
   // curiosità chiusa in un menu: prima di indovinare fa da indizio (il testo non contiene il nome), dopo resta da leggere
   if(fact){ const det = document.createElement('details'); det.className = 'fact'; det.innerHTML = '<summary>'+(known ? '💡 Curiosità' : '💡 Indizio: una curiosità')+'</summary><p></p>'; det.querySelector('p').textContent = fact; det.ontoggle = ()=>placeInfo(x,y); info.appendChild(det); }
@@ -529,7 +542,7 @@ const byProv = (a,b)=>(PN[a]||a).localeCompare(PN[b]||b,'it'), regName = k => D.
 const PROVS = Object.keys(provTot).sort(byProv), REGK = D.regs.map((_,k)=>k);
 // Gruppi del pannello, nell'ordine in cui si vedono: ogni categoria (chiave k) sta in un solo gruppo; gli id dei traguardi non cambiano
 const ACHG = [['Progressi',['m','pp','e','cap','ext','r','p','r25','r50','p25','p50']], ['Sfide',['tm','ch','cc']], ['Geografia',['c','k','lg','cg','i','f','x']],
-  ['Città e borghi',['gc',...BG.map(b=>'b'+b.lim),'t','bb']], ['Cultura e storia',['w','h','mr','ml','nm']], ['Segreti',['s']]];
+  ['Città e borghi',['gc',...BG.map(b=>'b'+b.lim),'t','bb','qt']], ['Cultura e storia',['w','h','mr','ml','nm']], ['Segreti',['s']]];
 const ACHO = new Map(ACHG.flatMap(([g,ks],gi)=>ks.map((k,j)=>[k,[gi*100+j,g]])));
 function achCats(){
   // ogni id compare una volta sola: due traguardi con lo stesso id si sbloccherebbero insieme (era successo a t50: sfida a tempo e tesori)
@@ -579,6 +592,8 @@ function achCats(){
     { k:'bb', ic:'🌸', t:'Borghi più belli d’Italia', info: 'I comuni dell’associazione «I Borghi più belli d’Italia» (elenco al '+BBAGG+'); se il borgo è una frazione conta il suo comune. '+nFound(BB)+'/'+BB.length+' trovati',
       items: BBS.map(n=>it('bb:'+n,'🌸',n===BB.length ? 'Tutti i borghi più belli' : n+' borghi',n)).concat([...BBR].sort((a,b)=>byIt(regName(a[0]),regName(b[0]))).map(([k,a])=>it('bb:r'+k,'🌸',regName(k),nFound(a)+'/'+a.length))),
       more: `<details class="sub" data-a="bbl"${openAch.has('bbl')?' open':''}><summary>Borghi trovati (${nFound(BB)})</summary><ul>${BB.filter(i=>found[i]).map(i=>[bbName(i),i]).sort((a,b)=>byIt(a[0],b[0])).map(([nm,i])=>`<li data-i="${i}">${nm}</li>`).join('')}</ul></details>` },
+    { k:'qt', ic:'🏙️', t:'Quartieri delle città', info: 'Un gioco a parte per ogni grande città, con i suoi quartieri: si apre quando trovi la città.',
+      items: QCITY.map(q=>{ const n = qIds(q).size; return { u: n === q.n, ic:'🏙️', l: found[q.i] ? qLink(q, 'Quartieri di '+D.n[q.i]+' →') : 'Quartieri di '+D.n[q.i], c: n+'/'+q.n, h: found[q.i] ? '' : 'Trova '+D.n[q.i]+' per aprire il gioco' }; }) },
     { k:'c', ic:'🏖️', t:'Costa italiana', info: coastFound+'/'+CO.size+' comuni costieri', items: CMS.map(([n,l])=>it('c'+n,'🏖️',l,n)) },
     { k:'k', ic:'🌊', t:'Coste regionali', items: REGK.filter(k=>coastRegTot[k]>0).map(k=>it('k:'+k,'🌊',regName(k),coastRegFound[k]+'/'+coastRegTot[k])) },
     { k:'lg', ic:'🏞️', t:'Laghi', info: 'Comuni con lo stesso nome di un lago. '+nFound(LG)+'/'+LG.length+' trovati', items: LGS.map(n=>it('lg:'+n,'🏞️',n===LG.length ? 'Tutti i laghi' : n+' laghi',n)),
@@ -645,6 +660,9 @@ function finish(){ tick(); running = false; clearInterval(timer); save(); showOv
 function restart(){ if(!confirm('Ricominciare da zero? Comuni trovati, tempo e sfide verranno cancellati.')) return; try{ localStorage.removeItem('comuniQuizV1'); }catch(e){} location.reload(); }
 $('go').onclick = ()=>{ over() ? restart() : running ? pause() : start(); };
 addEventListener('pagehide', ()=>{ if(running){ tick(); save(); } });
+// di ritorno dai quartieri (stessa scheda, anche dalla cache del browser) o da un'altra scheda: rilegge i progressi; il tempo passato fuori non conta
+addEventListener('pageshow', e=>{ if(e.persisted && running) pause(); qRead(); renderAch(); draw(); });
+addEventListener('storage', e=>{ if(e.key === 'comuniQuizQuartieri'){ qRead(); renderAch(); draw(); } });
 $('giveup').onclick = ()=>{ if(confirm('Vuoi arrenderti? Verranno mostrati tutti i comuni mancanti.')){ gaveUp = true; finish(); } };
 const dupEl = document.createElement('div'); dupEl.style.cssText = 'position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--panel);color:var(--text);border:2px solid var(--bad);border-radius:10px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.3);opacity:0;transition:opacity .25s;pointer-events:none;z-index:6;max-width:80%;text-align:center'; box.appendChild(dupEl);
 let dupT = 0, dupClr = 0;
