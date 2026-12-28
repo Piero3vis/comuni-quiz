@@ -72,11 +72,16 @@ const N = D.nil.length, paths = D.nil.map(z => new Path2D(z.d)), comune = new Pa
 // comuni confinanti: grigi e senza nome, colorati come nel quiz (colore della regione) se già trovati là
 let qz = new Set(); const readQuiz = () => { try{ const s = JSON.parse(localStorage.getItem('comuniQuizV1') || 'null'); qz = new Set(s && Array.isArray(s.f) ? s.f : []); }catch(e){ qz = new Set(); } }; readQuiz();
 const nbs = D.nb.map(n => ({ n: n.n, i: n.i, r: n.r, p: new Path2D(n.d) }));
-// colore: zone vicine con colori diversi (greedy sui centri piu' vicini), come le regioni del quiz
-const col = D.nil.map(() => -1);
+// colore: sfumature del colore della regione nel quiz (D.r), dalla piu' scura alla piu' chiara; zone vicine (centri piu' vicini) con sfumature il piu' possibile lontane
+const R = Number.isInteger(D.r) ? D.r : D.nb.length ? D.nb[0].r : 0;
+const SH = (() => { const h = PAL[R], [r,g,b] = [1,3,5].map(k => parseInt(h.slice(k,k+2),16)/255), mx = Math.max(r,g,b), mn = Math.min(r,g,b), d = mx-mn;
+  const hue = !d ? 0 : mx === r ? 60*(((g-b)/d)%6) : mx === g ? 60*((b-r)/d+2) : 60*((r-g)/d+4), sat = !d ? 0 : d/(1-Math.abs(mx+mn-1));
+  return [26,33,40,47,54,61,68,75].map(l => `hsl(${Math.round((hue+360)%360)} ${Math.round(Math.min(sat,.85)*100)}% ${l}%)`); })();
+const col = D.nil.map(() => -1), used = SH.map(() => 0);
 D.nil.map((z,i)=>i).sort((a,b)=>D.nil[b].a-D.nil[a].a).forEach(i => {
-  const near = D.nil.map((z,j)=>[Math.hypot(z.c[0]-D.nil[i].c[0], z.c[1]-D.nil[i].c[1]), j]).filter(([,j])=>j!==i).sort((a,b)=>a[0]-b[0]).slice(0,7).map(([,j])=>col[j]);
-  col[i] = PAL.findIndex((_,k) => !near.includes(k)); if(col[i] < 0) col[i] = i % PAL.length; });
+  const near = D.nil.map((z,j)=>[Math.hypot(z.c[0]-D.nil[i].c[0], z.c[1]-D.nil[i].c[1]), j]).filter(([,j])=>j!==i && col[j]>=0).sort((a,b)=>a[0]-b[0]).slice(0,6).map(([,j])=>col[j]);
+  const gap = k => near.length ? Math.min(...near.map(c => Math.abs(c-k))) : 0;
+  col[i] = SH.map((_,k)=>k).sort((a,b) => gap(b)-gap(a) || used[a]-used[b])[0]; used[col[i]]++; });
 
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const LW = new Set(['di','del','della','dei','delle','degli','dello','de','d','da','dal','in','a','al','all','sul','sulla','nel','il','la','lo','e','quartiere','qre']);
@@ -108,14 +113,14 @@ function render(){
   ctx.strokeStyle = css('--edge'); ctx.lineWidth = 4/scale; paths.forEach(p => ctx.stroke(p));
   const unf = css('--unf');
   ctx.strokeStyle = css('--stroke'); ctx.lineWidth = 0.8/scale;
-  D.nil.forEach((z,i) => { ctx.fillStyle = found[i] ? PAL[col[i]] : unf; ctx.fill(paths[i]); ctx.stroke(paths[i]); });
+  D.nil.forEach((z,i) => { ctx.fillStyle = found[i] ? SH[col[i]] : unf; ctx.fill(paths[i]); ctx.stroke(paths[i]); });
   // contorno bianco e nero, come nel quiz: zona appena trovata o ritrovata, voce della lista sotto il mouse, zona cliccata
   for(const i of flash){ ctx.lineWidth = 2.5/scale; ctx.strokeStyle = '#fff'; ctx.stroke(paths[i]); ctx.lineWidth = 1.2/scale; ctx.strokeStyle = '#000'; ctx.stroke(paths[i]); }
 }
 
 function side(){
   const rows = D.nil.map((z,i)=>[z,i]).filter(([,i]) => found[i]);
-  $('list').innerHTML = rows.map(([z,i]) => `<li data-i="${i}"><span class="sw" style="background:${PAL[col[i]]}"></span>${z.n}</li>`).join('') + (count === N ? '' : `<li class="miss">${N-count} da trovare</li>`);
+  $('list').innerHTML = rows.map(([z,i]) => `<li data-i="${i}"><span class="sw" style="background:${SH[col[i]]}"></span>${z.n}</li>`).join('') + (count === N ? '' : `<li class="miss">${N-count} da trovare</li>`);
   $('cnt').textContent = count; $('tot').textContent = N;
   const p = count === N ? 100 : Math.floor(100*count/N); $('pct').textContent = (count && !p ? '<1' : p) + '%'; $('pbar').style.width = (100*count/N) + '%';
 }

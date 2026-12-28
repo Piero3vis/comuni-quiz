@@ -146,7 +146,7 @@ def neighbours(name):
 def write(key, city, unit, sub, note, zones):
     i, nb = neighbours(city)
     zones.sort(key=lambda z: z["n"])
-    out = {"city": city, "unit": unit, "sub": sub, "note": note, "comune": M["d"][i], "nb": nb, "nil": zones}
+    out = {"city": city, "r": M["r"][i], "unit": unit, "sub": sub, "note": note, "comune": M["d"][i], "nb": nb, "nil": zones}
     OUT.mkdir(parents=True, exist_ok=True)
     dest = OUT / f"{key}.json"
     dest.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
