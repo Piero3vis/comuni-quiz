@@ -312,6 +312,14 @@ async function runGiveUp(){
   ok(wj.isl.map(i => mj.n[i]).includes('Monte Isola') && inl.water && inl.water.lk === wj.lk && inl.water.isl.length === wj.isl.length, 'strato acqua: dati incorporati, Monte Isola isola lacustre');
   console.log('suoni: spenti', off, '| acceso', on, '| Roma (record)', small, '| di nuovo', quiet, '| provincia completa', big, '| Arcade', arc, '| 1000 comuni', mille);
   ok(off === '🔇,false,0' && on === '🔊,1,1' && quiet === 0 && small === 1 && big === 23 && arc === 9 && mille === 49, 'suoni: spenti di default, bolla per i traguardi, Vittoria 8-bit per la provincia, Livello superato per Arcade, Arpa e coro per i 1000');
+  // invito spritz: dopo la festa dei 1000 (non subito), link Ko-fi uguale al footer, chiusura con ✕, ricordato in comuniQuizSpritz (una volta sola)
+  p = await open(JSON.stringify({ f: f999, t: 1000 })); guess(p, 'roma'); const spNow = !!p.d.querySelector('#mapbox .spritz');
+  for(let k = 0; k < 60 && !p.d.querySelector('#mapbox .spritz'); k++) await new Promise(r=>setTimeout(r,500));
+  const sp = p.d.querySelector('#mapbox .spritz'), spA = sp && sp.querySelector('a'), spSeen = p.w.localStorage.getItem('comuniQuizSpritz');
+  const spOk = !!sp && /Mille comuni/.test(sp.textContent) && /ti sarà venuta sete/.test(sp.textContent) && spA.href === p.$('support').href && spA.target === '_blank' && /noopener/.test(spA.rel) && /noreferrer/.test(spA.rel) && !p.d.querySelector('#mapbox .party');
+  if(sp) sp.querySelector('.spx').click(); await new Promise(r=>setTimeout(r,400)); const spGone = !p.d.querySelector('#mapbox .spritz'); p.dom.window.close();
+  console.log('spritz: subito', spNow, '| dopo la festa', !!sp, spSeen, '| chiuso', spGone);
+  ok(!spNow && spOk && spSeen === '["m1000"]' && spGone, 'invito spritz dopo la festa dei 1000: link Ko-fi, chiusura, ricordato');
   console.log('avviso telefono: computer', deskNote, '| telefono', phoneNote, '| chiuso', closed, '| dopo', again);
   ok(deskNote && !phoneNote && closed === 'true,1' && again, 'avviso telefono: solo su telefono, la ✕ lo chiude per sempre');
 }
