@@ -1,7 +1,7 @@
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f6f5f1;--panel:#fff;--text:#1b1b1a;--muted:#6b6a66;--line:#d9d7cf;--accent:#1f6f4a;--accent-t:#fff;--map-bg:#e9eef2;--unf:#cfd3d6;--stroke:rgba(0,0,0,.2);--rline:#111;--pline:rgba(0,0,0,.5);--rhalo:rgba(255,255,255,.85);--bad:#b3261e;--water:#8cb8dc;--shore:rgba(40,90,140,.55);--qfill:rgba(255,255,255,.5);--qline:rgba(0,0,0,.35)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--accent-t:#0d1a13;--map-bg:#1a2329;--unf:#3a4247;--stroke:rgba(255,255,255,.14);--rline:#fff;--pline:rgba(255,255,255,.5);--rhalo:rgba(0,0,0,.6);--bad:#f2867f;--water:#2f5878;--shore:rgba(150,200,240,.4);--qfill:rgba(0,0,0,.35);--qline:rgba(255,255,255,.35)}}
-:root[data-theme="dark"]{--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--accent-t:#0d1a13;--map-bg:#1a2329;--unf:#3a4247;--stroke:rgba(255,255,255,.14);--rline:#fff;--pline:rgba(255,255,255,.5);--rhalo:rgba(0,0,0,.6);--bad:#f2867f;--water:#2f5878;--shore:rgba(150,200,240,.4);--qfill:rgba(0,0,0,.35);--qline:rgba(255,255,255,.35)}
+--bg:#f6f5f1;--panel:#fff;--text:#1b1b1a;--muted:#6b6a66;--line:#d9d7cf;--accent:#1f6f4a;--accent-t:#fff;--map-bg:#e9eef2;--unf:#cfd3d6;--stroke:rgba(0,0,0,.2);--rline:#111;--pline:rgba(0,0,0,.5);--rhalo:rgba(255,255,255,.85);--bad:#b3261e;--water:#8cb8dc;--shore:rgba(40,90,140,.55);--qfill:rgba(255,255,255,.5);--qline:rgba(0,0,0,.35);--snow:rgba(110,140,185,.5)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--accent-t:#0d1a13;--map-bg:#1a2329;--unf:#3a4247;--stroke:rgba(255,255,255,.14);--rline:#fff;--pline:rgba(255,255,255,.5);--rhalo:rgba(0,0,0,.6);--bad:#f2867f;--water:#2f5878;--shore:rgba(150,200,240,.4);--qfill:rgba(0,0,0,.35);--qline:rgba(255,255,255,.35);--snow:rgba(255,255,255,.45)}}
+:root[data-theme="dark"]{--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--accent-t:#0d1a13;--map-bg:#1a2329;--unf:#3a4247;--stroke:rgba(255,255,255,.14);--rline:#fff;--pline:rgba(255,255,255,.5);--rhalo:rgba(0,0,0,.6);--bad:#f2867f;--water:#2f5878;--shore:rgba(150,200,240,.4);--qfill:rgba(0,0,0,.35);--qline:rgba(255,255,255,.35);--snow:rgba(255,255,255,.45)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -87,7 +87,29 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .fact{margin-top:6px;border-top:1px solid var(--line);padding-top:5px}
 .fact summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:12px}
 .fact p{margin:4px 0 0;font-size:12.5px;line-height:1.35}
-.support{margin:14px 2px 2px;color:var(--muted);font-size:12px}.support a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}.support a:hover{text-decoration-color:currentColor}
+.support{margin:14px 0 2px;padding:7px 10px;border-radius:10px;font-size:13px;color:var(--text);background:color-mix(in srgb,var(--accent) 9%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line))}.support a{color:var(--accent);font-weight:600;text-decoration:none}.support a:hover{text-decoration:underline}
+/* invito spritz: riquadro nell'angolo della mappa, dopo la festa; il link compare piano (.on) */
+.spritz{position:absolute;right:14px;bottom:14px;z-index:7;width:min(340px,calc(100% - 24px));display:flex;gap:8px;align-items:center;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 30px 12px 8px;box-shadow:0 8px 28px rgba(0,0,0,.22);animation:spIn .55s cubic-bezier(.2,.8,.3,1.15) both}
+.spritz.off{opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s}
+.spritz svg{flex:none;width:104px;height:auto;overflow:visible}
+.spritz b{display:block;font-size:15px}.spritz p{margin:3px 0;font-size:13.5px;line-height:1.35}
+.spritz .splink{opacity:0;transform:translateY(4px);transition:opacity .9s ease,transform .9s ease}.spritz.on .splink{opacity:1;transform:none}
+.spritz .splink a{color:var(--accent);font-weight:600}.spritz small{display:block;color:var(--muted);font-size:11px}
+.spritz .spno{margin-top:6px;padding:3px 10px;font-size:12px;background:transparent;color:var(--muted)}
+.spritz .spx{position:absolute;top:6px;right:6px;border:0;background:transparent;color:var(--muted);font-size:14px;padding:2px 6px}
+.spritz .spG1{transform-origin:34px 88px;animation:spCin1 1.6s ease-in-out .3s both}.spritz .spG2{transform-origin:34px 88px;animation:spCin1 1.6s ease-in-out .3s both}
+.spritz .spS{transform-origin:60px 12px;animation:spStar 1.6s ease-out .3s both}
+.spritz .bub{animation:spBub 2.4s ease-in infinite}
+@keyframes spIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes spCin1{0%{transform:rotate(-14deg)}45%{transform:rotate(8deg)}60%{transform:rotate(4deg)}100%{transform:rotate(5deg)}}
+@keyframes spStar{0%,40%{opacity:0;transform:scale(.3)}55%{opacity:1;transform:scale(1.2)}100%{opacity:.9;transform:scale(1)}}
+@keyframes spBub{0%{transform:translateY(0);opacity:0}25%{opacity:.9}100%{transform:translateY(-14px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.spritz,.spritz *{animation:none!important;transition:none!important}.spritz .splink{opacity:1;transform:none}}
+/* neve di Natale (8 dicembre - 6 gennaio): pochi fiocchi dietro i pannelli, solo transform (niente ridisegni), spenta con prefers-reduced-motion */
+.snow{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:var(--snow);animation:snowFall linear infinite;will-change:transform}
+@keyframes snowFall{to{transform:translate3d(var(--dx),105vh,0)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
 .party{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 .party b{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(56px,14vw,140px);font-weight:800;color:var(--accent);text-shadow:0 2px 0 var(--panel),0 0 24px var(--panel);animation:partyBig 4.4s ease-out forwards}
 .party i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:partyFall 3s cubic-bezier(.3,.6,.5,1) forwards}
@@ -96,6 +118,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 @media (prefers-reduced-motion:reduce){.party b{animation:none;opacity:1}}
 /* telefono: titolo e barra compatti, mappa alta quanto lo spazio rimasto (altezza da resize()), pannello laterale come linguetta in basso */
 @media(max-width:600px){
+  .spritz{left:10px;right:10px;bottom:10px;width:auto;padding:10px 28px 10px 6px}.spritz svg{width:80px}.spritz p{font-size:13px}
   /* la pagina non scorre: si muovono solo la mappa e il pannello (testo e crediti stanno in fondo al pannello) */
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   .wrap{position:relative;padding:8px}

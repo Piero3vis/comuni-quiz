@@ -431,7 +431,46 @@ function celebrate(big){
   box.appendChild(el); setTimeout(()=>el.remove(), 4500);
 }
 function toast(icon,text){ toastQ.push([icon,text]); if(!toasting) nextToast(); }
-function nextToast(){ const q = toastQ.shift(); if(!q){ toasting = false; return; } toasting = true; toastEl.textContent = q[0]+' '+q[1]; toastEl.style.opacity = 1; setTimeout(()=>{ toastEl.style.opacity = 0; setTimeout(nextToast,350); },Math.max(2800, q[1].length*45)); }
+function nextToast(){ const q = toastQ.shift(); if(!q){ toasting = false; return; } toasting = true; toastEl.style.bottom = spEl ? (spEl.offsetHeight+26)+'px' : '16px'; toastEl.textContent = q[0]+' '+q[1]; toastEl.style.opacity = 1; setTimeout(()=>{ toastEl.style.opacity = 0; setTimeout(nextToast,350); },toastMs(q[1])); }
+// tempo di lettura: 3 s più 60 ms a carattere, tra 4 e 11 s; con più di 3 avvisi in coda (fine partita, raffiche) il 60%, così la coda non si allunga troppo
+const toastMs = t => Math.min(11000, Math.max(4000, 3000 + t.length*60)) * (toastQ.length > 3 ? .6 : 1);
+// ---- spritz: un invito gentile al sostegno (Ko-fi) solo in tre momenti, a festa finita: 1000 comuni, una provincia completata, fine partita ----
+// ognuno al massimo una volta per giocatore (localStorage['comuniQuizSpritz'] = chiavi già mostrate; 'via' dopo un clic sul link, e poi più nulla);
+// riquadro nell'angolo della mappa, non modale, non ruba il focus; il link compare piano dopo la frase; si chiude da solo dopo qualche altro comune
+const SPK = 'comuniQuizSpritz'; let spSeen = []; try{ spSeen = JSON.parse(localStorage.getItem(SPK) || '[]'); if(!Array.isArray(spSeen)) spSeen = []; }catch(e){ spSeen = []; }
+let spEl = null, spLeft = 0, spWait = 0;
+const spSave = () => { try{ localStorage.setItem(SPK, JSON.stringify(spSeen)); }catch(e){} };
+const SPART = `<svg viewBox="14 0 92 92" aria-hidden="true"><defs><linearGradient id="spL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa53a"/><stop offset="1" stop-color="#e8551c"/></linearGradient></defs>
+${[['spG1',''],['spG2','translate(120 0) scale(-1 1)']].map(([c,t])=>`<g transform="${t}"><g class="${c}">
+<path d="M47 46 C45 60 40 68 34 70 C28 68 23 60 21 46 Z" fill="url(#spL)"/>
+<rect x="28" y="50" width="7" height="7" rx="1.5" fill="#fff" opacity=".55" transform="rotate(14 31 53)"/><rect x="36" y="53" width="6" height="6" rx="1.5" fill="#fff" opacity=".45" transform="rotate(-10 39 56)"/>
+<circle class="bub" cx="30" cy="64" r="1.3" fill="#fff"/><circle class="bub" cx="38" cy="66" r="1" fill="#fff" style="animation-delay:.8s"/><circle class="bub" cx="34" cy="62" r="1.1" fill="#fff" style="animation-delay:1.6s"/>
+<path d="M19 30 H49 C49 56 43 69 34 71 C25 69 19 56 19 30 Z" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".55" stroke-width="1.6"/>
+<path d="M34 71 V86 M25 88 H43" stroke="currentColor" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M27 22 L37 66" stroke="#d93a2b" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="47" cy="31" r="7.5" fill="#ff9f1c" stroke="#e8551c" stroke-width="1.2"/><circle cx="47" cy="31" r="5" fill="#ffd28a"/><path d="M47 26 V36 M42 31 H52 M43.5 27.5 L50.5 34.5 M50.5 27.5 L43.5 34.5" stroke="#ff9f1c" stroke-width=".9"/>
+</g></g>`).join('')}
+<g class="spS" stroke="#f2b01e" stroke-width="2" stroke-linecap="round"><path d="M60 8 V16 M54 12 H66 M55.5 7.5 L64.5 16.5 M64.5 7.5 L55.5 16.5" opacity=".9"/></g></svg>`;
+const dots = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); // 7.896 (fmtN non raggruppa le 4 cifre)
+function spritzAsk(key, title){
+  if(spSeen.includes(key) || spSeen.includes('via') || spEl || spWait) return;
+  const href = $('support') && $('support').href; if(!href) return;
+  // aspetta la fine della festa e dei toast del traguardo (al massimo ~9 s di toast: a fine partita possono essere decine, poi salgono sopra il riquadro)
+  let t = 0; const wait = () => { spWait = setTimeout(() => { if(box.querySelector('.party')) t = 0; else t += 700; if(box.querySelector('.party') || (toasting && t < 9000)) wait(); else { spWait = 0; spShow(key, title, href); } }, 700); };
+  wait();
+}
+function spShow(key, title, href){
+  if(spEl) return;
+  spSeen.push(key); spSave(); spLeft = 6;
+  spEl = document.createElement('div'); spEl.className = 'spritz'; spEl.setAttribute('role', 'dialog'); spEl.setAttribute('aria-label', 'Un brindisi');
+  spEl.innerHTML = SPART + '<div class="sptxt"><b></b><p>Dopo tutto questo scrivere ti sarà venuta sete.</p><p class="splink">Se ti va, <span style="white-space:nowrap"><a target="_blank" rel="noopener noreferrer">offrimi uno spritz, daiii</a> 🍹</span><small>Si apre Ko-fi, un sito esterno</small></p><button type="button" class="spno">'+(over() ? 'Chiudi' : 'Continua a giocare')+'</button></div><button type="button" class="spx" aria-label="Chiudi">✕</button>';
+  spEl.querySelector('b').textContent = title; const a = spEl.querySelector('a'); a.href = href;
+  a.onclick = () => { spSeen.push('via'); spSave(); setTimeout(spClose, 300); };
+  spEl.querySelector('.spx').onclick = spEl.querySelector('.spno').onclick = spClose;
+  spEl.addEventListener('keydown', e => { if(e.key === 'Escape') spClose(); });
+  box.appendChild(spEl); setTimeout(() => spEl && spEl.classList.add('on'), 1400);
+}
+function spClose(){ if(!spEl) return; const el = spEl; spEl = null; el.classList.add('off'); setTimeout(() => el.remove(), 300); if(document.activeElement === document.body && !$('inp').disabled) $('inp').focus(); }
 // suoni dei traguardi (Web Audio, nessun file da scaricare): spenti finché il giocatore non li accende con #snd, scelta in localStorage['comuniQuizSound']
 // un suono per risposta, il più importante: «Arpa e coro» per una regione completa e per i 1000 comuni (e le soglie dopo), «Vittoria 8-bit» per una provincia completa,
 // «Livello superato» quando si trova Arcade, la fanfara per metà degli italiani (e oltre), tutti i capoluoghi e un comune per provincia, la «bolla» per gli altri traguardi
@@ -655,7 +694,7 @@ function pause(){ tick(); running = false; clearInterval(timer); save(); $('inp'
 // Partita finita (resa o tutti trovati): input fermo, il pulsante principale diventa "Ricomincia"
 const over = () => gaveUp || foundCount===N;
 function showOver(){ $('inp').disabled = true; $('inp').placeholder = gaveUp ? 'Ti sei arreso: ecco tutti i comuni. Premi Ricomincia per una nuova partita.' : 'Hai trovato tutti i comuni! Premi Ricomincia per una nuova partita.'; $('giveup').disabled = true; $('go').disabled = false; $('go').textContent = 'Ricomincia'; delete $('go').dataset.state; if(gaveUp) D.regs.forEach((_,k)=>updateReg(k)); draw(); }
-function finish(){ tick(); running = false; clearInterval(timer); save(); showOver(); if(gaveUp) toast('🏳️','Hai trovato '+fmtN(foundCount)+' comuni su '+fmtN(N)+' in '+fmt(elapsed)); }
+function finish(){ tick(); running = false; clearInterval(timer); save(); showOver(); if(!gaveUp) celebrate(dots(N)); if(gaveUp) toast('🏳️','Hai trovato '+fmtN(foundCount)+' comuni su '+fmtN(N)+' in '+fmt(elapsed)); spritzAsk('end', foundCount===N ? 'Tutti i '+dots(N)+' comuni!' : 'Partita finita: '+dots(foundCount)+' comuni!'); }
 // Ricomincia: cancella solo la partita (comuniQuizV1), il tema resta; la pagina si ricarica da zero
 function restart(){ if(!confirm('Ricominciare da zero? Comuni trovati, tempo e sfide verranno cancellati.')) return; try{ localStorage.removeItem('comuniQuizV1'); }catch(e){} location.reload(); }
 $('go').onclick = ()=>{ over() ? restart() : running ? pause() : start(); };
@@ -682,7 +721,7 @@ $('inp').addEventListener('input',e=>{
   if(!running) start();
   let added = [], touched = new Set();
   hits.forEach(i=>{ if(addFound(i)){ added.push(i); touched.add(D.r[i]); } });
-  if(added.length){ e.target.value = ''; touched.forEach(updateReg); const u0 = unlocked.size; added.forEach(achCheck); timedCheck(added); winkCheck(added); TOURS.forEach(t=>tourStep(t, added)); { const ks = [...unlocked].slice(u0).map(SNDK); if(added.includes(ARCADE)) ks.push('arc'); const k = SNDP.find(x=>ks.includes(x)); if(k) playSnd(k); } renderAch(); refreshStats(); save(); if(added.length===1){ flash = added[0]; ensureVisible(added[0]); setTimeout(()=>{ flash=-1; draw(); },1200); } draw(); if(foundCount===N) finish(); } else dupNotice(hits, e.target);
+  if(added.length){ e.target.value = ''; touched.forEach(updateReg); const u0 = unlocked.size; added.forEach(achCheck); timedCheck(added); winkCheck(added); TOURS.forEach(t=>tourStep(t, added)); { const ks = [...unlocked].slice(u0).map(SNDK); if(added.includes(ARCADE)) ks.push('arc'); const k = SNDP.find(x=>ks.includes(x)); if(k) playSnd(k); } renderAch(); refreshStats(); save(); { const nu = [...unlocked].slice(u0), pp = nu.find(id => /^p:/.test(id)); if(spEl && --spLeft <= 0) spClose(); if(foundCount===N){} else if(nu.includes('m1000')) spritzAsk('m1000', 'Mille comuni!'); else if(pp) spritzAsk('prov', provLabel(pp.slice(2))+' completata!'); } if(added.length===1){ flash = added[0]; ensureVisible(added[0]); setTimeout(()=>{ flash=-1; draw(); },1200); } draw(); if(foundCount===N) finish(); } else dupNotice(hits, e.target);
 });
 // ---- tema: automatico (segue il sistema) -> chiaro -> scuro; scelta salvata a parte in localStorage['comuniQuizTheme'] ----
 const THEMES = [['', '◐', 'automatico'], ['light', '☀', 'chiaro'], ['dark', '☾', 'scuro']];
@@ -719,6 +758,10 @@ $('rarbox').onclick = rarInfo; $('rarbox').onkeydown = e => { if(e.key==='Enter'
 // telefono: la pagina non scorre, quindi la presentazione e i crediti (attribuzione CC BY) vanno in fondo al pannello a linguetta
 if(isPhone()) document.querySelector('.side').append(document.querySelector('.about'), document.querySelector('.foot'));
 // link per sostenere il progetto: l'indirizzo sta solo nel footer (#support), il pannello laterale lo copia
+// neve di Natale dall'8 dicembre al 6 gennaio: 28 fiocchi in CSS dietro il contenuto
+{ const d = new Date(), m = d.getMonth(), g = d.getDate(); if((m===11 && g>=8) || (m===0 && g<=6)){ const sn = document.createElement('div'); sn.className = 'snow'; sn.setAttribute('aria-hidden','true');
+  sn.innerHTML = Array.from({length:28}, () => { const z = (2+Math.random()*3.5).toFixed(1), t = 12+Math.random()*14; return `<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z}px;height:${z}px;--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${t.toFixed(1)}s;animation-delay:-${(Math.random()*t).toFixed(1)}s"></i>`; }).join('');
+  document.body.prepend(sn); } }
 { const s = $('support'), side = $('supportSide'); if(s && side){ side.href = s.href; $('supportBox').hidden = false; } }
 buildSide(); load(); D.regs.forEach((_,k)=>updateReg(k)); refreshStats(); achInit(); renderAch(); tick();
 if(isPhone() && !over() && !foundCount) $('inp').placeholder = 'Scrivi un comune per iniziare…';
