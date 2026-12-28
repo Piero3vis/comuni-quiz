@@ -48,10 +48,13 @@ data/water.json       generated lakes and main rivers (Natural Earth) for the op
 data/groups.json      groups listed by comune name: islands, cammini, history, maritime republics, linguistic minorities (by hand, with sources), borders (scripts/border_comuni.py)
 data/borghi.json      the comuni of "I Borghi più belli d’Italia" by region (by hand from borghipiubelliditalia.it/borghi/, dated; frazioni listed under their comune in `fraz`)
 data/facts.json       short curiosità by comune name, shown in the map box (as a clue before the comune is found) and as a toast when the comune is found
+data/quartieri/       one file per city (milano, roma, napoli) for quartieri.html, the neighbourhood mini-game: zones, names, aliases, page texts, bordering comuni
+quartieri.html        the neighbourhood mini-game, a separate page (quartieri.html?c=roma), published next to index.html
 scripts/build_data.py regenerates data/map.json from the open data sources
 scripts/build_extra.py         regenerates data/extra.json (ISTAT population 2025, capoluoghi flag, records)
 scripts/build_geo.py           regenerates data/geo.json from data/map.json (stdlib only)
 scripts/build_water.py         regenerates data/water.json from Natural Earth lakes and rivers (stdlib only)
+scripts/build_quartieri.py     regenerates data/quartieri/*.json (Comune di Milano NIL, OpenStreetMap for Roma and Napoli; stdlib only)
 scripts/build_single_file.py   builds dist/quiz.html (CSS, JS and data inlined)
 scripts/check_istat.py         compares comuni and provinces with the current ISTAT list
 scripts/border_comuni.py       comuni on each foreign border (shapely), writes "confini" in data/groups.json
@@ -94,6 +97,12 @@ python3 scripts/build_water.py      # -> data/water.json; prints lakes, rivers a
 ```
 Features are chosen by geometry, not by name: some Natural Earth names are wrong (Maggiore is labelled "Lago di Como"). The page clips the layer to the comuni, so what lies outside Italy never shows.
 Natural Earth is coarse when zoomed in and misses some rivers (Brenta, Tagliamento, Isonzo) and small lakes; a finer source such as OpenStreetMap would need an ODbL credit in the footer.
+
+**Rebuild the quartieri** (stdlib only; downloads the Milano NIL and two Overpass queries into `scripts/cache/quartieri_*` the first time). Run it again after every `build_data.py` (bordering comuni use `map.json` indices):
+```bash
+python3 scripts/build_quartieri.py  # -> data/quartieri/{milano,roma,napoli}.json
+```
+Aliases (CityLife, Garbatella, Pigneto…) and page texts are in the script (`MALIAS`, `RALIAS`, `MUN`): change them there, never in the JSON. Delete a cached file to download fresh data.
 
 **Single file** (handy for sharing or for hosts that take one HTML file):
 ```bash
