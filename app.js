@@ -86,9 +86,11 @@ let foundCount = 0, running = false, elapsed = 0, t0 = 0, timer = null, gaveUp =
 const $ = id => document.getElementById(id);
 $('tot').textContent = N;
 // sottogioco dei quartieri (quartieri.html?c=…): si apre quando la città è trovata; i progressi stanno in localStorage['comuniQuizQuartieri'], qui solo letti
-const QCITY = [['milano','Milano',88], ['roma','Roma',115], ['napoli','Napoli',10]].map(([c,nm,n]) => ({ c, i: D.n.indexOf(nm), n }));
+// Roma dal 2026: 356 quartieri e rioni della deliberazione 150/2026 con codici come «QU.IV.14»; gli id numerici della mappa di prima non contano
+// finché quartieri.html non li converte dai nomi scritti (al primo ingresso nella pagina)
+const QCITY = [['milano','Milano',88], ['roma','Roma',356,id=>typeof id==='string'], ['napoli','Napoli',10]].map(([c,nm,n,ok]) => ({ c, i: D.n.indexOf(nm), n, ok: ok || (()=>true) }));
 let qProg = {}; const qRead = () => { try{ qProg = JSON.parse(localStorage.getItem('comuniQuizQuartieri') || '{}') || {}; }catch(e){ qProg = {}; } }; qRead();
-const qIds = q => new Set(qProg[q.c] && Array.isArray(qProg[q.c].f) ? qProg[q.c].f : []);
+const qIds = q => new Set(qProg[q.c] && Array.isArray(qProg[q.c].f) ? qProg[q.c].f.filter(q.ok) : []);
 const qLink = (q, txt) => `<a class="qlink" href="quartieri.html?c=${q.c}">${txt}</a>`;
 // contorni dei quartieri per la vista in sola lettura: caricati la prima volta che la città trovata viene disegnata
 const qGeo = {};

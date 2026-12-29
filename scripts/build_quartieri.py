@@ -3,7 +3,8 @@
 
 Fonti, scaricate una volta in scripts/cache/ (cancellare il file per riscaricarlo):
 - Milano: gli 88 NIL del PGT 2030, Comune di Milano, CC BY 4.0 (GeoJSON in WGS84).
-- Roma: toponomastica (rioni, quartieri, suburbi, zone dell'Agro), relazioni boundary=place di OpenStreetMap, ODbL.
+- Roma: i 334 quartieri urbani, i 22 rioni e le 101 zone funzionali della deliberazione A.C. 150/2026, strato WFS
+  GABSIN:vst_nuove_localita del geoportale GeoRoma di Roma Capitale (dati aperti, art. 52 c. 2 CAD: nessuna licenza dichiarata).
 - Napoli: le 10 municipalità (admin_level 10) di OpenStreetMap, ODbL; i 30 quartieri non hanno confini aperti.
 Comune e confinanti vengono da data/map.json e data/geo.json: rieseguire dopo averli rigenerati (nb[].i sono indici di map.json).
 """
@@ -24,9 +25,9 @@ EPS = 0.02  # tolleranza di semplificazione, ~3 m
 MILANO_URL = ("https://dati.comune.milano.it/dataset/e8e765fc-d882-40b8-95d8-16ff3d39eb7c/resource/"
               "9c4e0776-56fc-4f3d-8a90-f4992a3be426/download/ds964_nil_wm.geojson")
 OVERPASS = "https://overpass-api.de/api/interpreter"
+ROMA_URL = ("https://geoportale.comune.roma.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature"
+            "&typeNames=GABSIN:vst_nuove_localita&outputFormat=application/json&srsName=EPS"+"G:4326")
 QUERY = {
-    "roma": '[out:json][timeout:180];area["name"="Roma"]["admin_level"="8"]->.a;'
-            'rel(area.a)["boundary"="place"]["place"~"^(quarter|suburb)$"];out geom;',
     "napoli": '[out:json][timeout:180];area["name"="Napoli"]["admin_level"="8"]->.a;'
               'rel(area.a)["boundary"="administrative"]["admin_level"="10"];out geom;',
 }
@@ -76,12 +77,12 @@ def dp(pts, eps):
     return dp(pts[: idx + 1], eps)[:-1] + dp(pts[idx:], eps)
 
 
-def path(rings):
+def path(rings, eps=EPS):
     """Anelli proiettati -> path SVG assoluto; un anello chiuso si semplifica in due metà (estremi coincidenti)."""
     s = []
     for p in rings:
         h = len(p) // 2
-        p = dp(p[: h + 1], EPS)[:-1] + dp(p[h:], EPS)
+        p = dp(p[: h + 1], eps)[:-1] + dp(p[h:], eps)
         if len(p) >= 4:
             s.append("M" + " ".join(f"{x:.2f} {y:.2f}" for x, y in p) + "z")
     return "".join(s)
@@ -97,10 +98,10 @@ def area_centroid(ring):
     return [round(cx / (3 * a), 2), round(cy / (3 * a), 2)], abs(a / 2)
 
 
-def zone(zid, n, parts, alias, rings, outer):
+def zone(zid, n, parts, alias, rings, outer, eps=EPS):
     """outer: gli anelli esterni, il centro è quello del più grande (serve ai colori)."""
     c, a = max((area_centroid(r) for r in outer), key=lambda t: t[1])
-    return {"id": zid, "n": n, "parts": parts, "alias": alias, "d": path(rings), "c": c, "a": round(a, 3)}
+    return {"id": zid, "n": n, "parts": parts, "alias": alias, "d": path(rings, eps), "c": c, "a": round(a, 3)}
 
 
 def rings_of(rel):
@@ -143,10 +144,10 @@ def neighbours(name):
     return i, [{"n": M["n"][j], "d": M["d"][j], "i": j, "r": M["r"][j]} for j in sorted(nb)]
 
 
-def write(key, city, unit, sub, note, zones):
+def write(key, city, unit, sub, note, zones, extra=None):
     i, nb = neighbours(city)
     zones.sort(key=lambda z: z["n"])
-    out = {"city": city, "r": M["r"][i], "unit": unit, "sub": sub, "note": note, "comune": M["d"][i], "nb": nb, "nil": zones}
+    out = {"city": city, "r": M["r"][i], "unit": unit, "sub": sub, "note": note, "comune": M["d"][i], "nb": nb, "nil": zones, **(extra or {})}
     OUT.mkdir(parents=True, exist_ok=True)
     dest = OUT / f"{key}.json"
     dest.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -197,30 +198,71 @@ def milano():
           '<a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>; semplificati. Comuni confinanti: © ISTAT via openpolis, CC BY 4.0.', zs)
 
 
-# ---- Roma: rioni, quartieri, suburbi, zone dell'Agro ----
-KIND = {"R": "rione", "Q": "quartiere", "S": "suburbio", "Z": "zona"}
-# alias per nome, o per «nome|tipo» quando il nome vale per due zone
-RALIAS = {"Ostiense": ["Garbatella"], "Gianicolense|quartiere": ["Monteverde"], "Tiburtino": ["San Lorenzo"], "Prenestino-Labicano": ["Pigneto"],
-          "Prenestino-Centocelle": ["Centocelle"], "Monte Sacro": ["Montesacro"], "Monte Sacro Alto": ["Talenti"], "Lido di Ostia Ponente": ["Ostia"],
-          "Lido di Ostia Levante": ["Ostia"], "Don Bosco": ["Cinecittà"], "Della Vittoria|quartiere": ["Mazzini"], "Trieste": ["Coppedè"],
-          "Nomentano": ["Piazza Bologna"], "E.U.R.": ["EUR", "Europa"]}
+# ---- Roma: quartieri urbani e rioni della deliberazione A.C. 150/2026 ----
+# Nomi del geoportale in maiuscolo: accenti scritti come apostrofo, minuscole per articoli e preposizioni, apostrofo tipografico.
+RACC = {"CITTA'": "CITTÀ", "PIETA'": "PIETÀ", "UNIVERSITA'": "UNIVERSITÀ"}
+RSMALL = {"di", "del", "della", "delle", "dei", "degli", "dell", "de", "d"}
+RUP = {"eur", "ii", "iii", "vii"}
+# nomi doppi senza trattino: le parti che si possono scrivere da sole (con il trattino si divide da solo)
+RSPLIT = {"ACILIA NORD MONTI DI SAN PAOLO": ["Acilia Nord", "Monti di San Paolo"], "ANGUILLARESE COLLE DUE PINI": ["Anguillarese", "Colle Due Pini"],
+          "BOCCEA CORNELIA": ["Boccea", "Cornelia"], "LAURENTINO FONTE OSTIENSE": ["Laurentino", "Fonte Ostiense"],
+          "TRE PIZZI BAGNOLO": ["Tre Pizzi", "Bagnolo"], "PONTE LINARI BARCACCIA": ["Ponte Linari", "Barcaccia"],
+          "GROTTAROSSA VALLE VESCOVO": ["Grottarossa Valle Vescovo", "Valle Vescovo"], "PISANA PARCO DELLA PACE": ["Pisana Parco della Pace", "Parco della Pace"],
+          "GROTTA PERFETTA ROMA 70": ["Grotta Perfetta Roma 70", "Roma 70"]}
+# nomi che la gente usa (o della mappa di prima) -> zone della nuova mappa (denominazione del geoportale); un nome su più zone le riempie tutte
+RALIAS = {"Ostia": ["OSTIA LEVANTE", "OSTIA PONENTE"], "Lido di Ostia": ["OSTIA LEVANTE", "OSTIA PONENTE"],
+          "Monteverde": ["MONTEVERDE NUOVO", "MONTEVERDE VECCHIO"], "San Giovanni": ["APPIO SAN GIOVANNI", "TUSCOLANO SAN GIOVANNI"],
+          "Tuscolano": ["TUSCOLANO LAIS", "TUSCOLANO SAN GIOVANNI"], "Torrino": ["TORRINO NORD", "TORRINO SUD"],
+          "Trionfale": ["EROI TRIONFALE", "IGEA TRIONFALE"], "Torrevecchia": ["TORREVECCHIA ALTA", "TORREVECCHIA BASSA"],
+          "Valle Aurelia": ["VALLE AURELIA NUOVA", "VALLE AURELIA VECCHIA"], "Grotta Perfetta": ["GROTTA PERFETTA RINNOVAMENTO", "GROTTA PERFETTA ROMA 70"],
+          "Europa": ["EUR"], "Magliana Vecchia": ["MAGLIANA"], "Mazzini": ["DELLA VITTORIA"],
+          "Coppedè": ["TRIESTE"], "Piazza Bologna": ["NOMENTANO"], "Prenestino-Centocelle": ["CENTOCELLE"],
+          "Cecchignola": ["CASTELLO DELLA CECCHIGNOLA"], "Montesacro": ["MONTE SACRO"], "Fleming": ["COLLINA FLEMING"],
+          "Ponte di Nona": ["NUOVA PONTE DI NONA"], "Monte Sacro Alto": ["TALENTI", "NUOVA TALENTI"], "Casilino": ["CASILINA VECCHIA"],
+          "Prenestino": ["PRENESTINO LABICANO"]}
+
+
+def rnice(raw):
+    """«SANT'ALESSANDRO» -> «Sant’Alessandro», «CINECITTA' EST» -> «Cinecittà Est», «CONCA D'ORO» -> «Conca d’Oro»."""
+    for a, b in RACC.items():
+        raw = raw.replace(a, b)
+    out = []
+    for k, w in enumerate(raw.lower().split()):
+        bits = w.split("'")
+        bits = [b.upper() if b in RUP else b if (k or j) and b in RSMALL else b[:1].upper() + b[1:] for j, b in enumerate(bits)]
+        out.append("’".join(bits))
+    return " ".join(out)
 
 
 def roma():
-    rels = overpass("roma")
-    names = [r["tags"]["name"] for r in rels]
-    zs = []
-    for r in rels:
-        t = r["tags"]
-        nm = t["name"]
-        kind = KIND.get(t.get("ref", "")[:1], "rione" if t.get("place") == "quarter" else "zona")
-        shown = "EUR" if nm == "E.U.R." else nm
-        n = shown + (f" ({kind})" if names.count(nm) > 1 else "")
-        zs.append(osm_zone(r, n, [shown], RALIAS.get(f"{nm}|{kind}", RALIAS.get(nm, []))))
-    write("roma", "Roma", "zone trovate", "Scrivi i rioni, i quartieri, i suburbi e le zone dell’Agro di Roma: la toponomastica ufficiale della città.",
-          "<b>Come è divisa Roma.</b> Il centro storico è fatto di 22 rioni; intorno ci sono 35 quartieri, 6 suburbi e le zone dell’Agro Romano. "
-          "Alcuni nomi valgono per un quartiere e per il suburbio accanto (Aurelio, Portuense…): scrivendoli si trovano entrambi. "
-          "Qualche nome comune (Garbatella, Pigneto, San Lorenzo, Ostia) è accettato come alias.<br><br>" + OSM, zs)
+    by = {}
+    for f in fetch("quartieri_roma2026.geojson", ROMA_URL)["features"]:
+        p = f["properties"]
+        by.setdefault(p["codice"], [p, []])[1].extend(f["geometry"]["coordinates"])
+    names = {p["denominazione"] for p, _ in by.values() if p["tipo"] != "ZONA FUNZIONALE"}
+    for nm, zs_ in RALIAS.items():
+        bad = [z for z in zs_ if z not in names]
+        assert not bad, f"RALIAS {nm}: {bad} non c'è"
+    assert set(RSPLIT) <= names, set(RSPLIT) - names
+    zs, zf = [], []
+    for cod, (p, mp) in sorted(by.items()):
+        polys = [[[proj(*c[:2]) for c in r] for r in poly] for poly in mp]
+        raw, n = p["denominazione"], rnice(p["denominazione"])
+        parts = RSPLIT.get(raw) or [rnice(x) for x in raw.split(" - ")]
+        if p["tipo"] == "ZONA FUNZIONALE":
+            zf.append({"n": n.replace(" - ", " – "), "parts": parts, "d": path([r for poly in polys for r in poly], 0.1)})
+            continue
+        alias = sorted(a for a, z in RALIAS.items() if raw in z and a.lower() != n.lower())
+        zs.append(zone(cod, n.replace(" - ", " – "), parts, alias, [r for poly in polys for r in poly], [poly[0] for poly in polys], 0.05))
+    assert len(zs) == 356 and len(zf) == 101, (len(zs), len(zf))
+    write("roma", "Roma", "quartieri trovati",
+          "Scrivi i quartieri e i rioni di Roma, quelli della nuova mappa ufficiale: da Rebibbia a Tor Bella Monaca, da Trastevere all’Infernetto.",
+          "<b>Come è divisa Roma.</b> Dal 2026 Roma ha una nuova mappa ufficiale (deliberazione dell’Assemblea Capitolina n. 150/2026): "
+          "334 quartieri urbani e i 22 rioni del centro storico, più 101 zone funzionali (parchi, campagna, aeroporti, università…) "
+          "che sulla mappa sono grigie e non si contano. Alcuni nomi valgono per più quartieri (Ostia, Monteverde, San Giovanni) e qualche nome della "
+          "vecchia toponomastica è accettato (Coppedè, Mazzini, Piazza Bologna).<br><br>"
+          'Confini: © <a href="https://geoportale.comune.roma.it/">Roma Capitale</a>, geoportale GeoRoma (deliberazione A.C. 150/2026), dati aperti; '
+          "semplificati. Comuni confinanti: © ISTAT via openpolis, CC BY 4.0.", zs, {"zf": sorted(zf, key=lambda z: z["n"])})
 
 
 # ---- Napoli: le 10 municipalità, con i quartieri che contengono ----

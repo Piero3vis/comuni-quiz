@@ -7,9 +7,9 @@
 <!-- stesso tema del quiz dei comuni (localStorage['comuniQuizTheme']), applicato prima del primo disegno -->
 <script>try{const t=localStorage.getItem('comuniQuizTheme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
-:root{--bg:#f6f5f1;--panel:#fff;--text:#1b1b1a;--muted:#6b6a66;--line:#d9d7cf;--accent:#1f6f4a;--map-bg:#e9eef2;--nb:#e2e4e1;--nbline:rgba(0,0,0,.22);--unf:#cfd3d6;--stroke:rgba(0,0,0,.35);--edge:#111}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--map-bg:#1a2329;--nb:#272c2f;--nbline:rgba(255,255,255,.16);--unf:#3a4247;--stroke:rgba(255,255,255,.3);--edge:#fff}}
-:root[data-theme="dark"]{--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--map-bg:#1a2329;--nb:#272c2f;--nbline:rgba(255,255,255,.16);--unf:#3a4247;--stroke:rgba(255,255,255,.3);--edge:#fff}
+:root{--bg:#f6f5f1;--panel:#fff;--text:#1b1b1a;--muted:#6b6a66;--line:#d9d7cf;--accent:#1f6f4a;--map-bg:#e9eef2;--nb:#e2e4e1;--nbline:rgba(0,0,0,.22);--unf:#cfd3d6;--stroke:rgba(0,0,0,.35);--edge:#111;--bad:#b3261e;--zf:#ebe9e2;--zfline:rgba(0,0,0,.13)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--map-bg:#1a2329;--nb:#272c2f;--nbline:rgba(255,255,255,.16);--unf:#3a4247;--stroke:rgba(255,255,255,.3);--edge:#fff;--bad:#f2867f;--zf:#262825;--zfline:rgba(255,255,255,.1)}}
+:root[data-theme="dark"]{--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--map-bg:#1a2329;--nb:#272c2f;--nbline:rgba(255,255,255,.16);--unf:#3a4247;--stroke:rgba(255,255,255,.3);--edge:#fff;--bad:#f2867f;--zf:#262825;--zfline:rgba(255,255,255,.1)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{max-width:1240px;margin:0 auto;padding:16px}
@@ -30,6 +30,9 @@ canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .side ul{list-style:none;margin:0;padding:0;font-size:14px}.side li{padding:3px 0;border-bottom:1px solid var(--line);cursor:default}.side li:last-child{border:0}
 .side li .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
 .side li.miss{color:var(--muted)}
+/* avvisi come nel quiz dei comuni: riquadro in alto sulla mappa e bordo rosso sulla casella */
+#inp.shake{border-color:var(--bad)}
+#dup{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--panel);color:var(--text);border:2px solid var(--bad);border-radius:10px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.3);opacity:0;transition:opacity .25s;pointer-events:none;z-index:6;max-width:80%;text-align:center}
 #msg{min-height:20px;font-size:13px;color:var(--muted);margin-top:6px}
 .note{font-size:12px;color:var(--muted);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 .note a{color:inherit}
@@ -69,6 +72,8 @@ document.title = 'Quartieri di ' + D.city; $('ttl').textContent = 'Quartieri di 
 const cv = $('cv'), ctx = cv.getContext('2d'), box = $('box');
 const PAL = ['#e6194b','#3cb44b','#d4a600','#4363d8','#f58231','#911eb4','#2aa5b8','#e040a0','#8fb800','#b06a2c','#008080','#7a5cc7','#c0392b','#2e8b57','#c77d00','#3b6fb6','#a23b72','#5a8f29','#d2691e','#6a7f8f'];
 const N = D.nil.length, paths = D.nil.map(z => new Path2D(z.d)), comune = new Path2D(D.comune);
+// zone funzionali (Roma: parchi, campagna, aeroporti…): grigie a righe, col nome al passaggio del mouse, non si contano
+const ZF = (D.zf || []).map(z => ({ n: z.n, parts: z.parts, p: new Path2D(z.d) }));
 // comuni confinanti: grigi e senza nome, colorati come nel quiz (colore della regione) se già trovati là
 let qz = new Set(); const readQuiz = () => { try{ const s = JSON.parse(localStorage.getItem('comuniQuizV1') || 'null'); qz = new Set(s && Array.isArray(s.f) ? s.f : []); }catch(e){ qz = new Set(); } }; readQuiz();
 const nbs = D.nb.map(n => ({ n: n.n, i: n.i, r: n.r, p: new Path2D(n.d) }));
@@ -89,11 +94,17 @@ const lk = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/
 // ogni parte del nome, senza «Quartiere», e gli alias; un nome in due zone (Musocco, Aurelio) le riempie entrambe
 const keys = new Map(), loose = new Map(), put = (m, k, i) => { if(!k) return; if(!m.has(k)) m.set(k, []); if(!m.get(k).includes(i)) m.get(k).push(i); };
 D.nil.forEach((z,i) => { for(const s of [z.n, ...z.parts, ...z.parts.map(p => p.replace(/^Quartiere /, '')), ...z.alias]){ put(keys, norm(s), i); put(loose, lk(s), i); } });
+const zfKey = new Map(); ZF.forEach((z,k) => [z.n, ...z.parts].forEach(s => { if(!keys.has(norm(s)) && !zfKey.has(norm(s))) zfKey.set(norm(s), k); }));
 const found = new Uint8Array(N); let count = 0, flash = [];
 // progressi in localStorage['comuniQuizQuartieri'] = { <città>: { f: [id], s: { id: nome scritto } } }: la mappa dei comuni li legge
 const KEY = 'comuniQuizQuartieri', said = [];
-function store(){ try{ const all = JSON.parse(localStorage.getItem(KEY) || '{}'); all[C] = { f: D.nil.map((z,i)=>found[i] ? z.id : -1).filter(x=>x>=0), s: Object.fromEntries(D.nil.map((z,i)=>[z.id, said[i]]).filter(([,v])=>v)) }; localStorage.setItem(KEY, JSON.stringify(all)); }catch(e){} }
-try{ const s = (JSON.parse(localStorage.getItem(KEY) || '{}'))[C]; if(s){ D.nil.forEach((z,i) => { if(s.f.includes(z.id)){ found[i] = 1; count++; said[i] = s.s && s.s[z.id]; } }); } }catch(e){}
+function store(){ try{ const all = JSON.parse(localStorage.getItem(KEY) || '{}'); all[C] = { f: D.nil.filter((z,i)=>found[i]).map(z=>z.id), s: Object.fromEntries(D.nil.map((z,i)=>[z.id, said[i]]).filter(([,v])=>v)) }; localStorage.setItem(KEY, JSON.stringify(all)); }catch(e){} }
+// progressi di una mappa precedente (Roma fino al 2026: 115 zone della toponomastica): gli id non esistono più, si rifanno dai nomi scritti
+let moved0 = 0;
+try{ const s = (JSON.parse(localStorage.getItem(KEY) || '{}'))[C]; if(s && Array.isArray(s.f)){ const ids = new Set(D.nil.map(z => z.id)), old = s.f.filter(id => !ids.has(id));
+  D.nil.forEach((z,i) => { if(s.f.includes(z.id)){ found[i] = 1; count++; said[i] = s.s && s.s[z.id]; } });
+  if(old.length){ for(const id of old){ const t = s.s && s.s[id]; const hit = t && (keys.get(norm(t)) || loose.get(lk(t))); if(hit) hit.forEach(i => { if(!found[i]){ found[i] = 1; count++; said[i] = t; moved0++; } }); }
+    store(); setTimeout(() => { $('msg').textContent = 'Nuova mappa di ' + D.city + ': ' + (moved0 ? 'dai nomi che avevi scritto restano ' + moved0 + ' ' + D.unit.split(' ')[0] + ' trovati.' : 'si ricomincia, i nomi di prima non ci sono più.'); }, 0); } } }catch(e){}
 
 function ptsOf(d){ const out = []; for(const seg of d.split('z').filter(Boolean)){ const m = seg.match(/^M(-?\d+) (-?\d+)l?(.*)$/); if(!m) continue; let x = +m[1], y = +m[2]; out.push([x,y]); if(m[3]){ const v = m[3].trim().split(' ').map(Number); for(let k=0;k+1<v.length;k+=2){ x+=v[k]; y+=v[k+1]; out.push([x,y]); } } } return out; }
 const cp = ptsOf(D.comune), bb = [Math.min(...cp.map(p=>p[0])), Math.min(...cp.map(p=>p[1])), Math.max(...cp.map(p=>p[0])), Math.max(...cp.map(p=>p[1]))];
@@ -103,6 +114,12 @@ function fit(){ const m = 24; scale = minScale = Math.min((W-2*m)/(bb[2]-bb[0]),
 function size(){ const r = box.getBoundingClientRect(); dpr = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W*dpr; cv.height = H*dpr; }
 let raf = 0; const draw = () => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// righe diagonali a passo costante sullo schermo
+let zfPat = null, zfKeyC = '';
+function zfFill(){ const k = css('--zf') + css('--zfline'); if(k !== zfKeyC){ zfKeyC = k; const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d');
+    g.fillStyle = css('--zf'); g.fillRect(0,0,8,8); g.strokeStyle = css('--zfline'); g.lineWidth = 1.5; g.beginPath(); g.moveTo(0,8); g.lineTo(8,0); g.moveTo(-2,2); g.lineTo(2,-2); g.moveTo(6,10); g.lineTo(10,6); g.stroke(); zfPat = ctx.createPattern(c, 'repeat') || css('--zf'); }
+  if(zfPat && zfPat.setTransform && typeof DOMMatrix === 'function') zfPat.setTransform(new DOMMatrix([1/(dpr*scale), 0, 0, 1/(dpr*scale), 0, 0]));
+  return zfPat; }
 function render(){
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
   ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy); ctx.lineJoin = 'round';
@@ -110,7 +127,8 @@ function render(){
   for(const n of nbs){ ctx.fillStyle = qz.has(n.i) ? PAL[n.r] : nbf; ctx.fill(n.p); ctx.stroke(n.p); }
   // sotto le zone il comune ISTAT (copre le fessure con i confinanti semplificati), poi il bordo esterno: tratto spesso di tutte le zone, coperto dai riempimenti
   ctx.fillStyle = nbf; ctx.fill(comune);
-  ctx.strokeStyle = css('--edge'); ctx.lineWidth = 4/scale; paths.forEach(p => ctx.stroke(p));
+  ctx.strokeStyle = css('--edge'); ctx.lineWidth = 4/scale; paths.forEach(p => ctx.stroke(p)); ZF.forEach(z => ctx.stroke(z.p));
+  if(ZF.length){ ctx.fillStyle = zfFill(); ctx.strokeStyle = css('--stroke'); ctx.lineWidth = 0.8/scale; ZF.forEach(z => { ctx.fill(z.p); ctx.stroke(z.p); }); }
   const unf = css('--unf');
   ctx.strokeStyle = css('--stroke'); ctx.lineWidth = 0.8/scale;
   D.nil.forEach((z,i) => { ctx.fillStyle = found[i] ? SH[col[i]] : unf; ctx.fill(paths[i]); ctx.stroke(paths[i]); });
@@ -128,26 +146,37 @@ $('list').addEventListener('mouseover', e => { const li = e.target.closest('li[d
 $('list').addEventListener('mouseleave', () => { flash = []; draw(); });
 
 let flashT = 0; const blink = ids => { flash = ids; draw(); clearTimeout(flashT); flashT = setTimeout(() => { flash = []; draw(); }, 1500); };
+// avvisi come nel quiz dei comuni: «Già indovinato» (la zona lampeggia, il testo resta un attimo e poi si cancella) e «Nessun quartiere si chiama così» con Invio
+const dupEl = document.createElement('div'); dupEl.id = 'dup'; dupEl.setAttribute('role', 'status'); $('box').appendChild(dupEl);
+let dupT = 0, dupClr = 0;
+function notice(text, ids){
+  dupEl.textContent = text; dupEl.style.opacity = 1; $('inp').classList.add('shake'); if(ids) blink(ids);
+  clearTimeout(dupT); dupT = setTimeout(() => { dupEl.style.opacity = 0; $('inp').classList.remove('shake'); }, 1800);
+}
 $('inp').addEventListener('input', () => {
   const v = $('inp').value; if(!v.trim()) return;
-  const hit = keys.get(norm(v)) || loose.get(lk(v)); if(!hit) return;
-  $('inp').value = '';
+  const hit = keys.get(norm(v)) || loose.get(lk(v));
+  if(!hit){ const k = zfKey.get(norm(v)); if(k !== undefined){ notice(ZF[k].n + ' è una zona funzionale: non si conta'); clearTimeout(dupClr); dupClr = setTimeout(() => { if($('inp').value === v) $('inp').value = ''; }, 1500); } return; }
   const nw = hit.filter(i => !found[i]);
-  if(!nw.length){ $('msg').textContent = 'Già trovato: ' + hit.map(i => D.nil[i].n).join(', '); hideInfo(); blink(hit); return; }
+  if(!nw.length){ hideInfo(); notice('Già indovinato: ' + hit.map(i => D.nil[i].n).join(', '), hit); clearTimeout(dupClr); dupClr = setTimeout(() => { if($('inp').value === v) $('inp').value = ''; }, 1500); return; }
+  $('inp').value = '';
   const typed = v.trim(), nice = i => [...D.nil[i].parts, ...D.nil[i].alias].find(s => norm(s) === norm(typed) || norm(s.replace(/^Quartiere /, '')) === norm(typed) || lk(s) === lk(typed));
   nw.forEach(i => { found[i] = 1; count++; said[i] = nice(i) ? nice(i).replace(/^Quartiere /, '') : D.nil[i].parts[0]; });
   $('msg').textContent = 'Trovato: ' + nw.map(i => D.nil[i].n).join(' e ') + (count === N ? ' — tutta ' + D.city + '! 🎉' : '');
   hideInfo(); store(); side(); blink(nw);
 });
-$('inp').addEventListener('keydown', e => { if(e.key === 'Enter' && $('inp').value.trim()) $('msg').textContent = 'Nessun quartiere si chiama così'; });
+$('inp').addEventListener('keydown', e => { const v = $('inp').value; if(e.key === 'Enter' && v.trim() && !keys.get(norm(v)) && !loose.get(lk(v)) && !zfKey.has(norm(v))) notice('Nessun quartiere si chiama così'); });
 
 cv.addEventListener('wheel', e => { e.preventDefault(); hideInfo(); const r = cv.getBoundingClientRect(), cx = e.clientX-r.left, cy = e.clientY-r.top, ns = Math.max(minScale*.8, Math.min(minScale*15, scale*Math.exp(-e.deltaY*.0015))), k = ns/scale; ox = cx-(cx-ox)*k; oy = cy-(cy-oy)*k; scale = ns; draw(); }, { passive: false });
 // come nella mappa dei comuni: il nome solo al passaggio del mouse sulle zone trovate (e sui confinanti trovati nel quiz); un clic apre il riquadro, con l'indizio se la zona manca
 let drag = null, moved = 0, sel = -1;
-const at = (x, y) => { const wx = (x-ox)/scale, wy = (y-oy)/scale; ctx.setTransform(1,0,0,1,0,0); return [paths.findIndex(p => ctx.isPointInPath(p, wx, wy)), nbs.findIndex(n => ctx.isPointInPath(n.p, wx, wy))]; };
+const at = (x, y) => { const wx = (x-ox)/scale, wy = (y-oy)/scale; ctx.setTransform(1,0,0,1,0,0); return [paths.findIndex(p => ctx.isPointInPath(p, wx, wy)), nbs.findIndex(n => ctx.isPointInPath(n.p, wx, wy)), ZF.findIndex(z => ctx.isPointInPath(z.p, wx, wy))]; };
 function hideInfo(){ $('info').style.display = 'none'; if(sel >= 0){ sel = -1; flash = []; draw(); } }
 function clickAt(x, y){
-  hideInfo(); const [i] = at(x, y); if(i < 0) return;
+  hideInfo(); const [i, , f] = at(x, y);
+  if(i < 0 && f >= 0){ const info = $('info'); info.innerHTML = '<b>' + ZF[f].n + '</b><div class="m">Zona funzionale: non si conta</div>'; info.style.display = 'block';
+    info.style.left = Math.max(6, Math.min(x+12, W-info.offsetWidth-6)) + 'px'; info.style.top = Math.max(6, Math.min(y+12, H-info.offsetHeight-6)) + 'px'; return; }
+  if(i < 0) return;
   const z = D.nil[i], info = $('info'), first = z.parts[0].replace(/^Quartiere /, ''), letters = first.replace(/[^A-Za-zÀ-ÿ]/g, '').length;
   sel = i; flash = [i]; draw();
   info.innerHTML = found[i] ? '<b>' + z.n + '</b>' + (said[i] && said[i] !== z.parts[0] ? '<div class="m">trovato come «' + said[i] + '»</div>' : '')
@@ -159,8 +188,8 @@ cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; moved =
 cv.addEventListener('pointerup', e => { const click = drag && moved < 6; drag = null; if(click){ const r = cv.getBoundingClientRect(); clickAt(e.clientX-r.left, e.clientY-r.top); } });
 cv.addEventListener('pointermove', e => {
   if(drag){ moved += Math.abs(e.clientX-drag[0]) + Math.abs(e.clientY-drag[1]); if(moved >= 6) hideInfo(); ox += e.clientX-drag[0]; oy += e.clientY-drag[1]; drag = [e.clientX, e.clientY]; draw(); return; }
-  const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top, tip = $('tip'), [j, k] = at(x, y);
-  const t = j >= 0 ? (found[j] ? D.nil[j].n : '') : k >= 0 && qz.has(nbs[k].i) ? nbs[k].n : '';
+  const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top, tip = $('tip'), [j, k, f] = at(x, y);
+  const t = j >= 0 ? (found[j] ? D.nil[j].n : '') : f >= 0 ? ZF[f].n + ' · zona funzionale' : k >= 0 && qz.has(nbs[k].i) ? nbs[k].n : '';
   if(t){ tip.textContent = t; tip.style.display = 'block'; tip.style.left = Math.min(x+12, W-270)+'px'; tip.style.top = (y+12)+'px'; } else tip.style.display = 'none';
 });
 cv.addEventListener('pointerleave', () => $('tip').style.display = 'none');

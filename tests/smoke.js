@@ -350,6 +350,44 @@ async function runGiveUp(){
   console.log('avviso telefono: computer', deskNote, '| telefono', phoneNote, '| chiuso', closed, '| dopo', again);
   ok(deskNote && !phoneNote && closed === 'true,1' && again, 'avviso telefono: solo su telefono, la ✕ lo chiude per sempre');
 }
+// quartieri: «Già indovinato» e «Nessun quartiere si chiama così» come nel quiz dei comuni (riquadro sulla mappa, bordo rosso, testo cancellato dopo un attimo)
+async function runQuartieri(){
+  const ok = (cond, msg) => { if (!cond) { console.error('FAIL (quartieri): ' + msg); process.exitCode = 1; } };
+  const open = async (c, saved) => {
+    const errors = [], dom = new JSDOM(fs.readFileSync(path.join(root, 'quartieri.html'), 'utf8'), { runScripts: 'dangerously', url: 'http://localhost/quartieri.html?c=' + c, pretendToBeVisual: true,
+      beforeParse(w){
+        w.Path2D = class { addPath(){} }; w.matchMedia = () => ({ matches: false, addEventListener(){}, addListener(){} }); w.fetch = u => Promise.resolve({ json: () => JSON.parse(fs.readFileSync(path.join(root, u), 'utf8')) });
+        const noop = new Proxy(function(){}, { get: (t,k)=> k==='isPointInPath' ? ()=>false : (k==='measureText'? ()=>({width:0}) : noop), apply: ()=>undefined, set: ()=>true });
+        w.HTMLCanvasElement.prototype.getContext = ()=>noop; w.addEventListener('error', e=>errors.push(e.message)); w.localStorage.clear(); if(saved) w.localStorage.setItem('comuniQuizQuartieri', saved);
+      }});
+    await new Promise(r=>setTimeout(r,800));
+    const w = dom.window, d = w.document, $ = id => d.getElementById(id), inp = $('inp');
+    return { w, d, $, inp, dom, errors, dup: $('dup'), type: v => { inp.value = v; inp.dispatchEvent(new w.Event('input')); }, enter: () => inp.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })) };
+  };
+  let p = await open('napoli'); const { inp, dup } = p;
+  p.type('Bagnoli'); const first = [inp.value, p.$('msg').textContent, dup.style.opacity || '0'].join('|');
+  p.type('Fuorigrotta'); const again = [inp.value, dup.textContent, dup.style.opacity, inp.classList.contains('shake')].join('|'); p.enter(); const enterDup = dup.textContent;
+  await new Promise(r=>setTimeout(r,2000)); const cleared = [inp.value, dup.style.opacity, inp.classList.contains('shake')].join('|');
+  inp.value = 'Atlantide'; p.enter(); const none = [inp.value, dup.textContent, dup.style.opacity].join('|'), nErr = p.errors.slice(); p.dom.window.close();
+  console.log('quartieri: trovato', first, '| di nuovo', again, '| invio', enterDup, '| dopo', cleared, '| sconosciuto', none);
+  ok(first === '|Trovato: Bagnoli – Fuorigrotta|0' && again === 'Fuorigrotta|Già indovinato: Bagnoli – Fuorigrotta|1|true' && enterDup === 'Già indovinato: Bagnoli – Fuorigrotta', 'quartiere già trovato: avviso sulla mappa, testo ancora nella casella');
+  ok(cleared === '|0|false' && none === 'Atlantide|Nessun quartiere si chiama così|1' && !nErr.length, 'quartieri: testo cancellato dopo un attimo, avviso per un nome sconosciuto' + (nErr.length ? ': ' + nErr.join('; ') : ''));
+  // Roma, mappa della deliberazione 150/2026: 356 quartieri e rioni (lo stesso totale di QCITY in app.js), 101 zone funzionali fuori dal conteggio
+  const rj = JSON.parse(fs.readFileSync(path.join(root, 'data/quartieri/roma.json'), 'utf8')), appQ = fs.readFileSync(path.join(root, 'app.js'), 'utf8').match(/\['roma','Roma',(\d+)/);
+  p = await open('roma'); const tot = p.$('tot').textContent;
+  p.type('Rebibbia'); const reb = p.$('msg').textContent; p.type('Ostia'); const ostia = p.$('msg').textContent; p.type('Torpignattara'); const tp = p.$('msg').textContent;
+  p.type('Villa Borghese'); const zfMsg = p.dup.textContent; p.inp.value = 'Villa Borghese'; p.enter(); const zfEnter = p.dup.textContent;
+  const st = JSON.parse(p.w.localStorage.getItem('comuniQuizQuartieri')).roma, rErr = p.errors.slice(); p.dom.window.close();
+  console.log('roma:', tot, 'quartieri,', rj.zf.length, 'zone funzionali |', reb, '|', ostia, '|', tp, '|', zfMsg, '| salvati', JSON.stringify(st.f));
+  ok(tot === '356' && rj.nil.length === 356 && rj.zf.length === 101 && appQ && +appQ[1] === 356, 'roma: 356 quartieri e rioni come in app.js, 101 zone funzionali');
+  ok(reb === 'Trovato: Rebibbia' && ostia === 'Trovato: Ostia Levante e Ostia Ponente' && tp === 'Trovato: Tor Pignattara' && /^Villa Borghese è una zona funzionale/.test(zfMsg) && zfEnter === zfMsg, 'roma: Rebibbia, Ostia su due quartieri, nomi attaccati, zone funzionali non contate');
+  ok(st.f.length === 4 && st.f.every(id => typeof id === 'string') && st.s['QU.IV.14'] === 'Rebibbia' && !rErr.length, 'roma: progressi salvati con i codici della delibera' + (rErr.length ? ': ' + rErr.join('; ') : ''));
+  // progressi della mappa di prima (id numerici di OpenStreetMap): restano i nomi scritti che esistono ancora (Testaccio, Garbatella), gli altri si perdono
+  p = await open('roma', JSON.stringify({ roma: { f: [5454344, 5460386, 5451815], s: { 5454344: 'Testaccio', 5460386: 'Garbatella', 5451815: 'Tor di Quinto' } }, milano: { f: [1], s: {} } }));
+  const mig = [p.$('cnt').textContent, p.$('msg').textContent].join('|'), ms = JSON.parse(p.w.localStorage.getItem('comuniQuizQuartieri')), mErr = p.errors.slice(); p.dom.window.close();
+  console.log('roma, mappa di prima:', mig, '|', JSON.stringify(ms.roma.f), '| milano', JSON.stringify(ms.milano.f));
+  ok(mig === '2|Nuova mappa di Roma: dai nomi che avevi scritto restano 2 quartieri trovati.' && ms.roma.f.length === 2 && ms.roma.f.every(id => typeof id === 'string') && JSON.stringify(ms.milano.f) === '[1]' && !mErr.length, 'roma: progressi di prima convertiti dai nomi scritti');
+}
 // curiosità: nessun testo contiene il nome del comune; il riquadro del clic mostra il menu chiuso (indizio prima, curiosità dopo)
 async function runFacts(){
   const map = JSON.parse(fs.readFileSync(path.join(root, 'data/map.json'), 'utf8')), facts = JSON.parse(fs.readFileSync(path.join(root, 'data/facts.json'), 'utf8'));
@@ -726,4 +764,4 @@ async function runBig(){
   ok(extList[0] === '1. Roma' && extList[1] === '2. Ravenna' && extSum === 'Più estesi trovati (' + extList.length + ')' && extList.length >= 10, 'elenco dei più estesi trovati, in ordine di superficie');
   ok(errors.length === 0, 'errori JS: ' + errors.join('; ')); dom.window.close();
 }
-(async()=>{ await runBig(); await runChallenges(); await runFacts(); await runTimer(); await runGiveUp(); await run('single-file', 'dist/quiz.html', false); await run('multi-file', 'index.html', true); console.log('contatore di visite: richieste bloccate nei test', gcCalls.length); console.log(process.exitCode ? 'TEST FALLITO' : 'OK'); process.exit(process.exitCode || 0); })();
+(async()=>{ await runQuartieri(); await runBig(); await runChallenges(); await runFacts(); await runTimer(); await runGiveUp(); await run('single-file', 'dist/quiz.html', false); await run('multi-file', 'index.html', true); console.log('contatore di visite: richieste bloccate nei test', gcCalls.length); console.log(process.exitCode ? 'TEST FALLITO' : 'OK'); process.exit(process.exitCode || 0); })();
