@@ -249,7 +249,11 @@ async function runGiveUp(){
         const noop = new Proxy(function(){}, { get: (t,k)=> k==='isPointInPath' ? ()=>false : (k==='measureText'? ()=>({width:0}) : noop), apply: ()=>undefined, set: ()=>true });
         w.HTMLCanvasElement.prototype.getContext = ()=>noop; w.confirm = ()=>true;
         w.addEventListener('error', e=>errors.push(e.message));
-        w.localStorage.clear(); if(o.snd) w.localStorage.setItem('comuniQuizSound', '1'); if(saved) w.localStorage.setItem('comuniQuizV1', saved); if(o.noteOff) w.localStorage.setItem('comuniQuizMobileNote', '1'); if(o.water) w.localStorage.setItem('comuniQuizWater', o.water);
+        w.localStorage.clear(); if(o.snd) w.localStorage.setItem('comuniQuizSound', '1'); if(saved) w.localStorage.setItem('comuniQuizV1', saved); if(o.noteOff) w.localStorage.setItem('comuniQuizMobileNote', '1'); if(o.water) w.localStorage.setItem('comuniQuizWater', o.water); if(o.q) w.localStorage.setItem('comuniQuizQuartieri', o.q);
+        // salvataggio e condivisione: niente download, appunti o menu di sistema in jsdom
+        w.URL.createObjectURL = b => { w.lastBlob = b; return 'blob:x'; }; w.URL.revokeObjectURL = () => {}; w.prompt = (m, v) => { w.prompted = v; };
+        if(o.dl) w.HTMLAnchorElement.prototype.click = function(){ w.lastDl = this.download; };
+        if(o.share) Object.defineProperty(w.navigator, 'share', { value: x => { w.shared = x; return Promise.resolve(); } });
       }});
     await new Promise(r=>setTimeout(r,1500));
     const w = dom.window, d = w.document, $ = id=>d.getElementById(id);
@@ -324,6 +328,25 @@ async function runGiveUp(){
   if(sp) sp.querySelector('.spx').click(); await new Promise(r=>setTimeout(r,400)); const spGone = !p.d.querySelector('#mapbox .spritz'); p.dom.window.close();
   console.log('spritz: subito', spNow, '| dopo la festa', !!sp, spSeen, '| chiuso', spGone);
   ok(!spNow && spOk && spSeen === '["m1000"]' && spGone, 'invito spritz dopo la festa dei 1000: link Ko-fi, chiusura, ricordato');
+  // salvataggio (⚙️): codice e file con la partita e i quartieri, caricati in un browser vuoto; codici sbagliati spiegati; nessun caricamento senza conferma
+  const NN = mj.n.length, sv = { f: [0, 5, 100, NN - 1], t: 123456, a: ['raffica'], rb: { raffica: 7 } }, sq = { roma: { f: [17], s: { 17: 'Trastevere' } } };
+  p = await open(JSON.stringify(sv), { q: JSON.stringify(sq), dl: true }); p.$('settings').click(); p.$('saveCopy').click(); await new Promise(r=>setTimeout(r,50));
+  const code = p.$('saveOut').value, codeShown = !p.$('saveOut').hidden && /Copia il codice/.test(p.$('saveMsg').textContent);
+  p.$('saveFile').click(); const dlName = p.w.lastDl, fileTxt = await new Promise(r => { const fr = new p.w.FileReader(); fr.onload = () => r(fr.result); fr.readAsText(p.w.lastBlob); }); p.dom.window.close();
+  const fileJ = JSON.parse(fileTxt);
+  p = await open(); p.$('settings').click(); p.$('loadOpen').click(); const lmsg = v => { p.$('loadCode').value = v; p.$('loadCode').dispatchEvent(new p.w.Event('input')); return [p.$('loadMsg').textContent, p.$('loadGo').hidden]; };
+  const otherMap = 'CQ1-' + Buffer.from(JSON.stringify({ h: 'x', f: '', t: 0 })).toString('base64url');
+  const mNo = lmsg('ciao'), mCut = lmsg(code.slice(0, -12)), mOther = lmsg(otherMap), mFile = lmsg(fileTxt), mOk = lmsg(code), untouched = p.w.localStorage.getItem('comuniQuizV1');
+  p.$('loadGo').click(); const ls = JSON.parse(p.w.localStorage.getItem('comuniQuizV1') || '{}'), lq = p.w.localStorage.getItem('comuniQuizQuartieri'); p.dom.window.close();
+  console.log('salvataggio: codice', code.length, 'caratteri | file', dlName, fileJ.comuni, fileJ.tempo, '|', mOk[0], '| caricato', JSON.stringify(ls), lq);
+  ok(/^CQ1-[A-Za-z0-9_-]+$/.test(code) && code.length < 2500 && codeShown && /^comuni-quiz-\d{4}-\d{2}-\d{2}\.json$/.test(dlName) && fileJ.codice === code && fileJ.comuni === 4 && fileJ.tempo === '0:02:03', 'salvataggio: codice e file');
+  ok(/non sembra/.test(mNo[0]) && mNo[1] && /incompleto/.test(mCut[0]) && mCut[1] && /altra versione/.test(mOther[0]) && mOther[1] && /^Salvataggio con 4 comuni e 0:02:03/.test(mFile[0]) && !mFile[1] && !mOk[1] && untouched === null, 'salvataggio: controllo del codice prima di caricare');
+  ok(JSON.stringify(ls.f) === JSON.stringify(sv.f) && ls.t === sv.t && JSON.stringify(ls.a) === '["raffica"]' && ls.rb.raffica === 7 && lq === JSON.stringify(sq), 'salvataggio: partita e quartieri caricati uguali');
+  // condividi: menu di sistema con testo e link del sito, altrimenti il link da copiare
+  p = await open(JSON.stringify(sv), { share: true }); p.$('share').click(); await new Promise(r=>setTimeout(r,50)); const shared = p.w.shared, canon = p.d.querySelector('link[rel=canonical]').href; p.dom.window.close();
+  p = await open(); p.$('share').click(); await new Promise(r=>setTimeout(r,50)); const prompted = p.w.prompted; p.dom.window.close();
+  console.log('condividi:', shared && shared.text, shared && shared.url, '| senza menu:', prompted);
+  ok(shared && shared.url === canon && /Ho trovato 4 dei 7\.896 comuni/.test(shared.text) && prompted === canon, 'condividi: menu di sistema o link da copiare');
   console.log('avviso telefono: computer', deskNote, '| telefono', phoneNote, '| chiuso', closed, '| dopo', again);
   ok(deskNote && !phoneNote && closed === 'true,1' && again, 'avviso telefono: solo su telefono, la ✕ lo chiude per sempre');
 }

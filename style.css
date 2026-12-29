@@ -25,6 +25,14 @@ button.icon{width:40px;padding:9px 0;font-size:17px;line-height:1}
 .setrow.sw button{font-size:13px;padding:4px 11px;border-radius:999px;white-space:nowrap}
 .setrow.sw button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
 .setrow .sd{margin:7px 0 0;font-size:12px;color:var(--muted);line-height:1.35}
+.setbox{max-height:calc(100vh - 150px);overflow:auto}
+.setrow .sd0{margin:0 0 8px}
+.savebtns{display:flex;flex-wrap:wrap;gap:6px}.savebtns button{font-size:13px;padding:4px 11px;border-radius:999px}
+.setbox textarea{display:block;width:100%;margin-top:8px;font:12px/1.35 ui-monospace,Consolas,monospace;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);resize:vertical;word-break:break-all}.setbox textarea[hidden]{display:none}
+.lfile{display:block;margin-top:6px;font-size:12px;color:var(--muted)}.lfile span{color:var(--accent);text-decoration:underline;cursor:pointer}
+.lfile input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#loadGo{margin-top:8px;font-size:13px;padding:6px 12px}
+#share{display:inline-flex;align-items:center;justify-content:center}
 .lvlink{display:block;margin-top:6px;padding:0;border:0;background:none;color:var(--muted);font-size:12px;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}.lvlink:hover{color:var(--text)}
 button.primary{background:var(--accent);color:var(--accent-t);border-color:transparent;font-weight:600}
 /* #go mentre si gioca ("Pausa"): arancio, così si distingue da Inizia / Riprendi (verde) */
@@ -134,8 +142,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
   /* la pagina non scorre: si muovono solo la mappa e il pannello (testo e crediti stanno in fondo al pannello) */
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   .wrap{position:relative;padding:8px}
-  h1{font-size:16px;margin:4px 48px 8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  h1{font-size:16px;margin:4px 88px 8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .setwrap{position:absolute;top:6px;right:8px}#settings{width:36px;padding:6px 0}
+  #share{position:absolute;top:6px;right:48px;width:36px;padding:6px 0}
+  .setbox{max-height:calc(100dvh - 60px)}
   .setbox{width:min(330px,calc(100vw - 16px));top:calc(100% + 6px)}
   .bar{gap:6px 10px;padding:8px}
   #inp{flex-basis:100%;font-size:16px;padding:8px 10px}

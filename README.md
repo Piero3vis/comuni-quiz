@@ -33,6 +33,8 @@ Qualche aiuto:
 - Il punteggio delle “persone beccate”: quanti abitanti hanno i comuni che hai trovato (dati ISTAT).
 - I punti rarità: più il comune è piccolo, più vale. E obiettivi per i borghi, i microcomuni e il comune più piccolo di ogni provincia.
 - Impostazioni ⚙️: livello (Facile, Normale, Difficile), tema chiaro o scuro, suoni, laghi e fiumi.
+- Salvataggio: scarica un file o copia un codice con la tua partita e caricalo su un altro browser o telefono. Non passa da nessun server.
+- Pulsante per condividere il quiz con gli amici.
 - Laghi e fiumi principali sulla mappa, per orientarsi (pulsante 💧 per nasconderli).
 - Suoni per i traguardi (spenti all’inizio, si accendono nelle impostazioni ⚙️): una «bolla» per quelli normali, una fanfara per i più difficili, una musica più grande per una provincia o una regione completata e per i 1.000 comuni.
 - I progressi si salvano da soli: chiudi la pagina e riprendi quando vuoi, sullo stesso dispositivo e browser.
