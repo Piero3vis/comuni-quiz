@@ -1,13 +1,13 @@
 // Quiz: tutti i comuni d'Italia
-// Carica data/map.json + data/groups.json + data/extra.json + data/facts.json + data/geo.json + data/borghi.json (oppure i dati incorporati nel file unico generato da scripts/build_single_file.py).
+// Carica data/map.json + data/groups.json + data/extra.json + data/facts.json + data/geo.json + data/borghi.json + data/nomi.json (oppure i dati incorporati nel file unico generato da scripts/build_single_file.py).
 
 async function loadData() {
-  let map, groups, extra, facts, geo, borghi, water;
+  let map, groups, extra, facts, geo, borghi, water, nomi;
   const inline = document.getElementById('data');
   if (inline) {
-    ({ map, groups, extra, facts, geo, borghi, water } = JSON.parse(inline.textContent));
+    ({ map, groups, extra, facts, geo, borghi, water, nomi } = JSON.parse(inline.textContent));
   } else {
-    [map, groups, extra, facts, geo, borghi, water] = await Promise.all([
+    [map, groups, extra, facts, geo, borghi, water, nomi] = await Promise.all([
       fetch('data/map.json').then(r => r.json()),
       fetch('data/groups.json').then(r => r.json()),
       fetch('data/extra.json').then(r => r.json()),
@@ -15,6 +15,7 @@ async function loadData() {
       fetch('data/geo.json').then(r => r.json()),
       fetch('data/borghi.json').then(r => r.json()),
       fetch('data/water.json').then(r => r.json()),
+      fetch('data/nomi.json').then(r => r.json()),
     ]);
   }
   // extra.json (scripts/build_extra.py): popolazione, capoluoghi e comuni da record, con gli indici di map.json
@@ -25,14 +26,14 @@ async function loadData() {
   Object.assign(map, geo);
   // water.json (scripts/build_water.py): laghi e fiumi di Natural Earth per lo strato "acqua"
   map.water = water;
-  return withGroups(map, groups, facts, borghi);
+  return withGroups(map, groups, facts, borghi, nomi);
 }
 
 // Trasforma i gruppi (isole, cammini) da nomi di comuni a indici.
 // Un gruppo con "union": true contiene tutti i comuni degli altri gruppi della lista (piu' gli eventuali "comuni" extra), esclusi quelli con "noUnion": true.
 // Anche le curiosita' (facts.json, { "Nome": { "testo": "...", "fonte": "https://..." } }) usano i nomi: diventano map.fact, una Map indice -> testo.
 // I Borghi piu' belli d'Italia (borghi.json, { agg, fonte, reg: { regione: [nomi] }, fraz: { comune: frazione } }) diventano map.bpb = { agg, reg: [[k, indici]], fraz: Map indice -> frazione }.
-function withGroups(map, groups, facts, borghi) {
+function withGroups(map, groups, facts, borghi, nomi) {
   const byName = new Map();
   map.n.forEach((nm, i) => { if (!byName.has(nm)) byName.set(nm, []); byName.get(nm).push(i); });
   // "Nome" oppure, per i nomi doppi, "Nome (SIGLA)"
@@ -55,7 +56,8 @@ function withGroups(map, groups, facts, borghi) {
   map.mar = resolve(groups.marinare);
   map.sto = resolve(groups.storia);
   map.min = resolve(groups.minoranze);
-  map.cog = resolve(groups.cognomi);
+  // nomi.json (scripts/build_nomi.py): comuni con una parola in comune nel nome, divisi per tema (fiumi e laghi, santi, numeri, zone, parole)
+  map.nomi = nomi.temi.map(t => ({ k: t.k, ic: t.ic, t: t.t, info: t.info, list: resolve(t.gruppi) }));
   map.fact = new Map(Object.entries(facts).map(([nm, f]) => [lookup(nm), f.testo]));
   map.bpb = { agg: borghi.agg, fraz: new Map(Object.entries(borghi.fraz).map(([nm, f]) => [lookup(nm), f])),
     reg: Object.entries(borghi.reg).map(([rn, list]) => {
@@ -175,7 +177,7 @@ function ensureVisible(i){
   if(x1 > 0 && x0 < W && y1 > 0 && y0 < H) return;
   const tx = W/2-(a+c)/2*scale, ty = H/2-(b+d)/2*scale, sx = ox, sy = oy, st = performance.now(), dur = 450;
   cancelAnimationFrame(anim);
-  const step = now => { const t = Math.min(1,(now-st)/dur), e = 1-Math.pow(1-t,3); ox = sx+(tx-sx)*e; oy = sy+(ty-sy)*e; render(); if(t<1) anim = requestAnimationFrame(step); };
+  const step = now => { const t = Math.max(0,Math.min(1,(now-st)/dur)), e = 1-Math.pow(1-t,3); ox = sx+(tx-sx)*e; oy = sy+(ty-sy)*e; render(); if(t<1) anim = requestAnimationFrame(step); };
   anim = requestAnimationFrame(step);
 }
 const info = document.createElement('div'); info.style.cssText = 'position:absolute;display:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;max-width:240px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5'; box.appendChild(info);
@@ -415,7 +417,7 @@ const TG = [
   { pre:'mr', ic:'⚓', list: D.mar, label: g => g[0] },
   { pre:'h', ic:'📜', list: D.sto, label: g => g[0] },
   { pre:'ml', ic:'🗣️', list: D.min, label: g => 'Minoranza '+g[0].toLowerCase() },
-  { pre:'cg', ic:'🏷️', list: D.cog, label: g => g[0] },
+  ...D.nomi.map(t => ({ pre: t.k, ic: t.ic, list: t.list, label: g => g[0], msg: g => g[0] + ': tutti i ' + g[1].length + ' comuni con questo nome!' })),
 ];
 const tgOf = new Map(); TG.forEach(t=>t.list.forEach((g,gi)=>g[1].forEach(i=>{ if(!tgOf.has(i)) tgOf.set(i,[]); tgOf.get(i).push([t,gi]); })));
 // Sfide legate al momento della risposta: non si ricavano dai comuni trovati, quindi i loro id si salvano in comuniQuizV1.a
@@ -554,7 +556,7 @@ function achCheck(i){
   }
   (islOf.get(i)||[]).forEach(gi=>{ if(!unlocked.has('i:'+gi) && islDone(ISL[gi])){ unlocked.add('i:'+gi); toast('🏝️','Isole: '+ISL[gi][0]+' al completo!'); } });
   (camOf.get(i)||[]).forEach(gi=>{ if(!unlocked.has('w:'+gi) && islDone(CAM[gi])){ unlocked.add('w:'+gi); toast('🥾','Cammino completato: '+CAM[gi][0]); } });
-  (tgOf.get(i)||[]).forEach(([t,gi])=>{ const g = t.list[gi], id = t.pre+':'+gi; if(!unlocked.has(id) && islDone(g)){ unlocked.add(id); toast(t.ic, t.label(g)+(g[2] ? ': '+g[2] : '!')); } });
+  (tgOf.get(i)||[]).forEach(([t,gi])=>{ const g = t.list[gi], id = t.pre+':'+gi; if(!unlocked.has(id) && islDone(g)){ unlocked.add(id); toast(t.ic, t.msg ? t.msg(g) : t.label(g)+(g[2] ? ': '+g[2] : '!')); } });
   if(MLG.some(g=>g[1].includes(i)) && !unlocked.has('ml:giro') && minTouched()===MLG.length){ unlocked.add('ml:giro'); toast('🗣️','Giro delle minoranze: un comune per ogni minoranza linguistica!'); }
   if(CONF.some(g=>g[1].includes(i)) && !unlocked.has('f:giro') && confTouched()===CONF.length){ unlocked.add('f:giro'); toast('🛂','Giro delle frontiere: un comune al confine con ogni Stato vicino!'); }
   const p = D.p[i], k = D.r[i];
@@ -592,8 +594,8 @@ $('achlist').addEventListener('toggle', e => { const el = e.target; if(el.datase
 const byProv = (a,b)=>(PN[a]||a).localeCompare(PN[b]||b,'it'), regName = k => D.regs[k].split('/')[0];
 const PROVS = Object.keys(provTot).sort(byProv), REGK = D.regs.map((_,k)=>k);
 // Gruppi del pannello, nell'ordine in cui si vedono: ogni categoria (chiave k) sta in un solo gruppo; gli id dei traguardi non cambiano
-const ACHG = [['Progressi',['m','pp','e','cap','ext','r','p','r25','r50','p25','p50']], ['Sfide',['tm','ch','cc']], ['Geografia',['c','k','lg','cg','i','f','x']],
-  ['Città e borghi',['gc',...BG.map(b=>'b'+b.lim),'t','bb','qt']], ['Cultura e storia',['w','h','mr','ml','nm']], ['Segreti',['s']]];
+const ACHG = [['Progressi',['m','pp','e','cap','ext','r','p','r25','r50','p25','p50']], ['Sfide',['tm','ch','cc']], ['Geografia',['c','k','lg','i','f','x']],
+  ['Città e borghi',['gc',...BG.map(b=>'b'+b.lim),'t','bb','qt']], ['Cultura e storia',['w','h','mr','ml','nm']], ['Nomi in comune',D.nomi.map(t=>t.k)], ['Segreti',['s']]];
 const ACHO = new Map(ACHG.flatMap(([g,ks],gi)=>ks.map((k,j)=>[k,[gi*100+j,g]])));
 function achCats(){
   // ogni id compare una volta sola: due traguardi con lo stesso id si sbloccherebbero insieme (era successo a t50: sfida a tempo e tesori)
@@ -656,8 +658,8 @@ function achCats(){
     { k:'h', ic:'📜', t:'Storia', items: TG[2].list.map((g,gi)=>tg(TG[2],g,gi)), more: foundSub('hl','Comuni trovati',TG[2].list) },
     { k:'ml', ic:'🗣️', t:'Minoranze linguistiche', info: 'Comuni dove la lingua della minoranza è tutelata (legge 482/1999 e statuti speciali).',
       items: [it('ml:giro','🗣️','Giro delle minoranze',minTouched()+'/'+MLG.length,'un comune per ogni minoranza linguistica')].concat(MLG.map((g,gi)=>tg(TG[3],g,gi))), more: foundSub('mll','Comuni trovati',MLG) },
-    { k:'cg', ic:'🏷️', t:'Stesso cognome', info: 'Tutti i comuni che finiscono allo stesso modo: Pieve di Cadore, San Vito di Cadore…',
-      items: TG[4].list.map((g,gi)=>tg(TG[4],g,gi)), more: foundSub('cgl','Comuni trovati',TG[4].list) },
+    // nomi in comune: un traguardo per gruppo (tutti i suoi comuni), una categoria per tema, con la lista dei comuni trovati
+    ...D.nomi.map(t => { const tt = TG.find(x => x.pre === t.k); return { k: t.k, ic: t.ic, t: t.t, info: t.info, items: t.list.map((g,gi)=>tg(tt,g,gi)), more: foundSub(t.k+'l','Comuni trovati',t.list) }; }),
     { k:'mr', ic:'⚓', t:'Repubbliche marinare', items: TG[1].list.map((g,gi)=>tg(TG[1],g,gi)), more: foundSub('mrl','Comuni trovati',TG[1].list) },
     { k:'f', ic:'🛂', t:'Confini', items: [it('f:giro','🛂','Giro delle frontiere',confTouched()+'/'+CONF.length,'un comune al confine con ogni Stato vicino')].concat(CONF.map((g,gi)=>tg(TG[0],g,gi))), more: foundSub('fl','Comuni trovati',CONF) },
     { k:'r', ic:'🥇', t:'Regioni completate', items: REGK.map(k=>it('r:'+k,'🥇',regName(k),regCount[k]+'/'+regTot[k])) },
