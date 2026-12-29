@@ -145,6 +145,18 @@ function side(){
 $('list').addEventListener('mouseover', e => { const li = e.target.closest('li[data-i]'); flash = li ? [+li.dataset.i] : []; draw(); });
 $('list').addEventListener('mouseleave', () => { flash = []; draw(); });
 
+// come nel quiz dei comuni: la visuale si sposta solo se le zone trovate sono tutte fuori dallo schermo (le centra con un'animazione breve)
+const zbb = [], bbOf = i => zbb[i] || (zbb[i] = (() => { const v = D.nil[i].d.match(/-?\d+(?:\.\d+)?/g).map(Number); let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+  for(let k = 0; k+1 < v.length; k += 2){ a = Math.min(a, v[k]); c = Math.max(c, v[k]); b = Math.min(b, v[k+1]); d = Math.max(d, v[k+1]); } return [a, b, c, d]; })());
+let anim = 0;
+function ensureVisible(ids){
+  const bs = ids.map(bbOf), a = Math.min(...bs.map(x=>x[0])), b = Math.min(...bs.map(x=>x[1])), c = Math.max(...bs.map(x=>x[2])), d = Math.max(...bs.map(x=>x[3]));
+  if(a*scale+ox < W && c*scale+ox > 0 && b*scale+oy < H && d*scale+oy > 0) return;
+  const tx = W/2-(a+c)/2*scale, ty = H/2-(b+d)/2*scale, sx = ox, sy = oy, st = performance.now(), dur = 450;
+  cancelAnimationFrame(anim);
+  const step = now => { const t = Math.max(0, Math.min(1, (now-st)/dur)), e = 1-Math.pow(1-t, 3); ox = sx+(tx-sx)*e; oy = sy+(ty-sy)*e; render(); if(t < 1) anim = requestAnimationFrame(step); };
+  anim = requestAnimationFrame(step);
+}
 let flashT = 0; const blink = ids => { flash = ids; draw(); clearTimeout(flashT); flashT = setTimeout(() => { flash = []; draw(); }, 1500); };
 // avvisi come nel quiz dei comuni: «Già indovinato» (la zona lampeggia, il testo resta un attimo e poi si cancella) e «Nessun quartiere si chiama così» con Invio
 const dupEl = document.createElement('div'); dupEl.id = 'dup'; dupEl.setAttribute('role', 'status'); $('box').appendChild(dupEl);
@@ -163,7 +175,7 @@ $('inp').addEventListener('input', () => {
   const typed = v.trim(), nice = i => [...D.nil[i].parts, ...D.nil[i].alias].find(s => norm(s) === norm(typed) || norm(s.replace(/^Quartiere /, '')) === norm(typed) || lk(s) === lk(typed));
   nw.forEach(i => { found[i] = 1; count++; said[i] = nice(i) ? nice(i).replace(/^Quartiere /, '') : D.nil[i].parts[0]; });
   $('msg').textContent = 'Trovato: ' + nw.map(i => D.nil[i].n).join(' e ') + (count === N ? ' — tutta ' + D.city + '! 🎉' : '');
-  hideInfo(); store(); side(); blink(nw);
+  hideInfo(); store(); side(); blink(nw); ensureVisible(nw);
 });
 $('inp').addEventListener('keydown', e => { const v = $('inp').value; if(e.key === 'Enter' && v.trim() && !keys.get(norm(v)) && !loose.get(lk(v)) && !zfKey.has(norm(v))) notice('Nessun quartiere si chiama così'); });
 
