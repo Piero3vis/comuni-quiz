@@ -145,6 +145,7 @@ To think about first: a guess is accepted as soon as the text matches, so typing
 Finer water data (OpenStreetMap, needs an ODbL credit): Natural Earth misses Brenta, Tagliamento, Isonzo, Orta, Varese and is coarse when zoomed. Merge the 2026 comuni (Castegnero Nanto, Lirio into Montalto Pavese) in `build_data.py` (old saves then need translating, see Save). Optional highlight of all coastal comuni, more cammini (Cammino dei Briganti, Cammino Materano, Via Appia),
 region labels on the map.
 Achievement history: a scrollable log of the toasts already shown (achievements, curiosità, timed challenges), so a player can reread what went by too fast (asked by players, December 2026; toasts now last 3.5–9 s by length, `toastMs()`).
+Nomi in comune (asked by the player, December 2026): a line for each completed group, like the old cognomi jokes: something typical of the saint for `ns` (symbol, feast day, patronage: San Giorgio and the dragon, Sant’Antonio and the pig), of the river or zone for `nf`/`nz`, a pun for `no`/`nv`; it would go in `TEMI` of `scripts/build_nomi.py` as `nota` (shown in the toast and under the unlocked achievement).
 Ideas from the player (November 2026):
 - More strategy winks (`WINKS`, secret, consecutive correct guesses; keep them out of README and DEVELOPMENT.md): food and wine products (comuni named like a product: Barolo, Gorgonzola, Montepulciano, Castelmagno…),
   plants.
