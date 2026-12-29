@@ -45,9 +45,12 @@ async function run(label, htmlFile, useFetch){
   console.log(' raffica:', raf0, '->', raf1, '| salvata:', rafSaved); const afterCastro = +$('cnt').textContent;
   type('Castro'); const castroDup = d.querySelector('div[style*="--bad"]').textContent;
   console.log(' castro:', before, '->', afterCastro, '| dup:', castroDup);
-  // tema: automatico -> chiaro -> scuro -> automatico
-  const docEl = d.documentElement, themes = [];
-  for(let k=0;k<3;k++){ $('theme').click(); themes.push((docEl.dataset.theme||'auto') + ':' + (w.localStorage.getItem('comuniQuizTheme')||'-') + ':' + $('theme').title); }
+  // tema (nelle impostazioni ⚙️): chiaro, scuro, automatico; il pulsante scelto resta premuto
+  const docEl = d.documentElement, themes = [], setClosed0 = $('setbox').hidden;
+  $('settings').click(); const setOpened = !$('setbox').hidden && $('settings').getAttribute('aria-expanded') === 'true';
+  for(const t of ['light', 'dark', '']){ const b = d.querySelector('#themeSeg button[data-t="'+t+'"]'); b.click(); themes.push((docEl.dataset.theme||'auto') + ':' + (w.localStorage.getItem('comuniQuizTheme')||'-') + ':' + b.getAttribute('aria-pressed') + ':' + d.querySelectorAll('#themeSeg [aria-pressed="true"]').length); }
+  d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' })); const setClosed = $('setbox').hidden && $('settings').getAttribute('aria-expanded') === 'false';
+  console.log(' impostazioni: chiuse', setClosed0, '| aperte', setOpened, '| Esc', setClosed);
   console.log(' theme cycle:', themes.join(' | '));
   // traguardi segreti: nascosti fino a 69 e 420 comuni
   const map = JSON.parse(fs.readFileSync(path.join(root, 'data/map.json'), 'utf8')), names = map.n;
@@ -157,7 +160,8 @@ async function run(label, htmlFile, useFetch){
   ok(rarShown === rarExpected,'punti rarità (' + rarShown + ' invece di ' + rarExpected + ')');
   ok(small.includes('Borghi (sotto ' + (1000).toLocaleString('it-IT') + ' ab.)') && small.includes(borghi + '/' + (2023).toLocaleString('it-IT') + ' borghi trovati') && /🔬 Tutti i microcomuni/.test(small), 'borghi e microcomuni');
   ok(/Tesori di provincia\s*3\/3/.test(small) && small.includes('110/110 trovati') && /🗝️ Tutti i tesori/.test(small) && /Lecco: Morterone/.test(small), 'tesori di provincia');
-  ok(themes.join('|') === 'light:light:Tema: chiaro|dark:dark:Tema: scuro|auto:-:Tema: automatico', 'ciclo del tema');
+  ok(themes.join('|') === 'light:light:true:1|dark:dark:true:1|auto:-:true:1', 'tema scelto nelle impostazioni');
+  ok(setClosed0 && setOpened && setClosed, 'impostazioni: ⚙️ apre il riquadro, Esc lo chiude');
   // licenza dei dati e privacy nel footer
   const foot = d.querySelector('.foot'), links = [...foot.querySelectorAll('a')].map(a=>a.href);
   ok(/ISTAT/.test(foot.textContent) && /semplificati e modificati/.test(foot.textContent), 'attribuzione ISTAT');
@@ -311,7 +315,7 @@ async function runGiveUp(){
   ok(wOn === 'true,Laghi e fiumi: visibili,' && wOff === 'false,Laghi e fiumi: nascosti,0' && wBack === wOn && wReload === 'false,Laghi e fiumi: nascosti,0' && !wErr, 'strato acqua: pulsante, etichette e scelta ricordata');
   ok(wj.isl.map(i => mj.n[i]).includes('Monte Isola') && inl.water && inl.water.lk === wj.lk && inl.water.isl.length === wj.isl.length, 'strato acqua: dati incorporati, Monte Isola isola lacustre');
   console.log('suoni: spenti', off, '| acceso', on, '| Roma (record)', small, '| di nuovo', quiet, '| provincia completa', big, '| Arcade', arc, '| 1000 comuni', mille);
-  ok(off === '🔇,false,0' && on === '🔊,1,1' && quiet === 0 && small === 1 && big === 23 && arc === 9 && mille === 49, 'suoni: spenti di default, bolla per i traguardi, Vittoria 8-bit per la provincia, Livello superato per Arcade, Arpa e coro per i 1000');
+  ok(off === '🔇 Spenti,false,0' && on === '🔊 Accesi,1,1' && quiet === 0 && small === 1 && big === 23 && arc === 9 && mille === 49, 'suoni: spenti di default, bolla per i traguardi, Vittoria 8-bit per la provincia, Livello superato per Arcade, Arpa e coro per i 1000');
   // invito spritz: dopo la festa dei 1000 (non subito), link Ko-fi uguale al footer, chiusura con ✕, ricordato in comuniQuizSpritz (una volta sola)
   p = await open(JSON.stringify({ f: f999, t: 1000 })); guess(p, 'roma'); const spNow = !!p.d.querySelector('#mapbox .spritz');
   for(let k = 0; k < 60 && !p.d.querySelector('#mapbox .spritz'); k++) await new Promise(r=>setTimeout(r,500));
@@ -352,13 +356,25 @@ async function runFacts(){
     }});
   await new Promise(r=>setTimeout(r,1500));
   const w = dom.window, d = w.document, $ = id=>d.getElementById(id), cv = $('cv');
-  const click = nm => { w.hit = map.d[map.n.indexOf(nm)]; ['pointerdown','pointerup'].forEach(t => cv.dispatchEvent(new w.MouseEvent(t, { clientX: 100, clientY: 100 }))); return [...d.querySelectorAll('#mapbox > div')].find(el => el.style.display === 'block' && el.querySelector('#reveal, b')); };
+  const click = nm => { w.hit = map.d[map.n.indexOf(nm)]; ['pointerdown','pointerup'].forEach(t => cv.dispatchEvent(new w.MouseEvent(t, { clientX: 100, clientY: 100 }))); return [...d.querySelectorAll('#mapbox > div')].find(el => el.style.display === 'block' && el.querySelector('#infoMain, b')); };
   let box = click('Elva'); const before = box && box.querySelector('details.fact');
   const hint = before && !before.open && before.querySelector('summary').textContent === '💡 Indizio: una curiosità' && before.querySelector('p').textContent === facts['Elva'].testo;
   $('go').click(); $('inp').value = 'elva'; $('inp').dispatchEvent(new w.Event('input'));
   box = click('Elva'); const after = box && box.querySelector('details.fact');
   const shown = after && !after.open && after.querySelector('summary').textContent === '💡 Curiosità' && /abitanti/.test(box.textContent);
   box = click('Milano'); const none = box && !box.querySelector('details.fact');
+  // livelli (⚙️): normale di default (iniziale e lettere, curiosità, niente «Rivela nome» ma il rimando alle impostazioni), facile con «Rivela nome», difficile solo regione e provincia
+  const lv = nm => { const b = click(nm), m = b.querySelector('#infoMain').textContent; return [/inizia con/.test(m), !!b.querySelector('details.fact'), !!b.querySelector('#reveal'), !!b.querySelector('#lvlink')].map(Number).join(''); };
+  const setLv = v => d.querySelector('#levelSeg button[data-lv="'+v+'"]').click();
+  const lvNorm = lv('Ostana'), lvStore0 = w.localStorage.getItem('comuniQuizLevel');
+  click('Ostana').querySelector('#lvlink').click(); const lvOpens = !$('setbox').hidden && d.querySelector('#levelSeg [aria-pressed="true"]').dataset.lv === 'normale';
+  setLv('facile'); const lvEasy = lv('Ostana'), lvStoreE = w.localStorage.getItem('comuniQuizLevel'), rv = click('Ostana');
+  rv.querySelector('#reveal').click(); const revealed = rv.querySelector('#infoMain b') && rv.querySelector('#infoMain b').textContent;
+  setLv('difficile'); const lvHard = lv('Ostana'), lvStoreH = w.localStorage.getItem('comuniQuizLevel'), hardFound = click('Elva').querySelector('details.fact') && /abitanti/.test(click('Elva').textContent);
+  setLv('normale'); const lvStoreN = w.localStorage.getItem('comuniQuizLevel');
+  console.log('livelli: normale', lvNorm, '| facile', lvEasy, revealed, '| difficile', lvHard, '| salvati', [lvStore0, lvStoreE, lvStoreH, lvStoreN].join(','), '| rimando', lvOpens);
+  ok(facts['Ostana'] && lvNorm === '1101' && lvEasy === '1110' && revealed === 'Ostana' && lvHard === '0000' && !!hardFound && lvOpens, 'livelli: riquadro di un comune non trovato a ogni livello');
+  ok(lvStore0 === null && lvStoreE === 'facile' && lvStoreH === 'difficile' && lvStoreN === null, 'livelli: scelta salvata in comuniQuizLevel, normale di default');
   console.log('curiosità:', Object.keys(facts).length, '| indizio:', !!hint, '| dopo:', !!shown, '| senza:', !!none);
   ok(hint, 'indizio chiuso per un comune non trovato'); ok(shown, 'curiosità chiusa sotto abitanti e rarità'); ok(none, 'nessun menu senza curiosità');
   ok(errors.length === 0, 'errori JS: ' + errors.join('; '));

@@ -179,6 +179,12 @@ function ensureVisible(i){
 const info = document.createElement('div'); info.style.cssText = 'position:absolute;display:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;max-width:240px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5'; box.appendChild(info);
 function hideInfo(){ info.style.display = 'none'; if(flash>=0){ flash = -1; draw(); } }
 function pick(x,y){ const wx = (x-ox)/scale, wy = (y-oy)/scale; for(let i=0;i<N;i++){ if(hc.isPointInPath(paths[i],wx,wy,'evenodd')) return i; } return -1; }
+// livello (impostazioni ⚙️, localStorage['comuniQuizLevel'], a parte dalla partita): cambia solo il riquadro di un comune non trovato.
+// facile: iniziale, lettere, curiosità e «Rivela nome»; normale (predefinito): senza «Rivela nome»; difficile: solo regione e provincia. I traguardi sono gli stessi.
+const LEVELS = [['facile', 'Facile', 'Cliccando un comune non trovato vedi iniziale, numero di lettere e curiosità, e puoi rivelarne il nome.'],
+  ['normale', 'Normale', 'Cliccando un comune non trovato vedi iniziale, numero di lettere e curiosità.'],
+  ['difficile', 'Difficile', 'Cliccando un comune non trovato vedi solo regione e provincia.']];
+let level = 'normale'; try{ const v = localStorage.getItem('comuniQuizLevel'); if(v==='facile' || v==='difficile') level = v; }catch(e){}
 function clickAt(x,y){
   hideInfo(); const i = pick(x,y); if(i<0) return;
   const base = D.n[i].split('/')[0], reg = D.regs[D.r[i]].split('/')[0], letters = base.replace(/[^A-Za-z\u00C0-\u00FF]/g,'').length;
@@ -186,9 +192,13 @@ function clickAt(x,y){
   const known = found[i]||gaveUp, fact = D.fact.get(i);
   if(known){ info.innerHTML = '<b>'+D.n[i]+'</b> ('+D.p[i]+') · '+reg+'<div style="color:var(--muted)">👥 '+fmtN(D.pop[i])+' abitanti · 💎 '+RAR[i]+' punti rarità</div>';
     const q = QCITY.find(q=>q.i===i); if(q) info.insertAdjacentHTML('beforeend', '<div style="margin-top:6px">'+qLink(q, '🏙️ Gioca i quartieri: '+qIds(q).size+'/'+q.n+' →')+'</div>'); }
-  else { info.innerHTML = '<div style="color:var(--muted)">'+reg+' · '+D.p[i]+'</div><div id="infoMain">Non ancora trovato · inizia con «'+base[0]+'» · '+letters+' lettere</div><button id="reveal" style="margin-top:6px;padding:4px 10px">Rivela nome</button>'; info.querySelector('#reveal').onclick = ()=>{ info.querySelector('#infoMain').innerHTML = '<b>'+base+'</b>'; info.querySelector('#reveal').remove(); }; }
-  // curiosità chiusa in un menu: prima di indovinare fa da indizio (il testo non contiene il nome), dopo resta da leggere
-  if(fact){ const det = document.createElement('details'); det.className = 'fact'; det.innerHTML = '<summary>'+(known ? '💡 Curiosità' : '💡 Indizio: una curiosità')+'</summary><p></p>'; det.querySelector('p').textContent = fact; det.ontoggle = ()=>placeInfo(x,y); info.appendChild(det); }
+  else { info.innerHTML = '<div style="color:var(--muted)">'+reg+' · '+D.p[i]+'</div><div id="infoMain">Non ancora trovato'+(level==='difficile' ? '' : ' · inizia con «'+base[0]+'» · '+letters+' lettere')+'</div>'
+      + (level==='facile' ? '<button id="reveal" style="margin-top:6px;padding:4px 10px">Rivela nome</button>' : level==='normale' ? '<button type="button" id="lvlink" class="lvlink">Vuoi il nome? Livello Facile nelle ⚙️ impostazioni</button>' : '');
+    const rv = info.querySelector('#reveal'), ll = info.querySelector('#lvlink');
+    if(rv) rv.onclick = ()=>{ info.querySelector('#infoMain').innerHTML = '<b>'+base+'</b>'; rv.remove(); };
+    if(ll) ll.onclick = ()=>{ hideInfo(); setOpen(true); }; }
+  // curiosità chiusa in un menu: prima di indovinare fa da indizio (il testo non contiene il nome), dopo resta da leggere; al livello difficile solo dopo
+  if(fact && (known || level!=='difficile')){ const det = document.createElement('details'); det.className = 'fact'; det.innerHTML = '<summary>'+(known ? '💡 Curiosità' : '💡 Indizio: una curiosità')+'</summary><p></p>'; det.querySelector('p').textContent = fact; det.ontoggle = ()=>placeInfo(x,y); info.appendChild(det); }
   info.style.display = 'block'; placeInfo(x,y);
 }
 // il riquadro resta dentro la mappa anche quando la curiosità si apre
@@ -433,7 +443,7 @@ function celebrate(big){
 function toast(icon,text){ toastQ.push([icon,text]); if(!toasting) nextToast(); }
 function nextToast(){ const q = toastQ.shift(); if(!q){ toasting = false; return; } toasting = true; toastEl.style.bottom = spEl ? (spEl.offsetHeight+26)+'px' : '16px'; toastEl.textContent = q[0]+' '+q[1]; toastEl.style.opacity = 1; setTimeout(()=>{ toastEl.style.opacity = 0; setTimeout(nextToast,350); },toastMs(q[1])); }
 // tempo di lettura: 3 s più 60 ms a carattere, tra 4 e 11 s; con più di 3 avvisi in coda (fine partita, raffiche) il 60%, così la coda non si allunga troppo
-const toastMs = t => Math.min(11000, Math.max(4000, 3000 + t.length*60)) * (toastQ.length > 3 ? .6 : 1);
+const toastMs = t => Math.min(9000, Math.max(3500, 2500 + t.length*45)) * (toastQ.length > 3 ? .6 : 1);
 // ---- spritz: un invito gentile al sostegno (Ko-fi) solo in tre momenti, a festa finita: 1000 comuni, una provincia completata, fine partita ----
 // ognuno al massimo una volta per giocatore (localStorage['comuniQuizSpritz'] = chiavi già mostrate; 'via' dopo un clic sul link, e poi più nulla);
 // riquadro nell'angolo della mappa, non modale, non ruba il focus; il link compare piano dopo la frase; si chiude da solo dopo qualche altro comune
@@ -592,8 +602,8 @@ function achCats(){
   const subOpen = key => `<details class="sub" data-a="${key}"${openAch.has(key)?' open':''}>`;
   const foundSub = (key, title, groups) => {
     const rows = groups.filter(g=>!g[3]).map(g=>[g[0], g[1].length, g[1].filter(i=>found[i]).map(i=>[regName0(i),i]).sort((a,b)=>byIt(a[0],b[0]))]).filter(r=>r[2].length);
-    return subOpen(key)+`<summary>${title} (${new Set(rows.flatMap(r=>r[2].map(x=>x[1]))).size})</summary><ul>${rows.map(([l,n,f])=>
-      `<li><b data-i="${f.map(x=>x[1]).join()}">${l}</b> (${f.length}/${n}): ${f.map(([nm,i])=>`<span data-i="${i}">${nm}</span>`).join(', ')}</li>`).join('')}</ul></details>`;
+    return subOpen(key)+`<summary>${title} (${new Set(rows.flatMap(r=>r[2].map(x=>x[1]))).size})</summary><ul class="grp">${rows.map(([l,n,f])=>
+      `<li><b data-i="${f.map(x=>x[1]).join()}">${l}</b> (${f.length}/${n}):<span class="fc"> ${f.map(([nm,i])=>`<span data-i="${i}">${nm}</span>`).join(', ')}</span></li>`).join('')}</ul></details>`;
   };
   const tg = (t,g,gi) => it(t.pre+':'+gi, t.ic, t.label(g), islFound(g)+'/'+g[1].length, g[2]);
   const tf = tesFound();
@@ -602,8 +612,8 @@ function achCats(){
     // segreti: da bloccati si vede solo il nome criptico, senza regola né conteggio; la descrizione (d) arriva con lo sblocco
     { k:'s', ic:'🤫', t:'Segreti', items: SEC.map(([n,l,ic])=>has('s'+n) ? it('s'+n,ic,l,n) : { u:false, ic, l, c:'' }).concat(WINKS.map(w=>has(w.id) ? it(w.id,w.ic,w.l,'',w.d) : { u:false, ic:w.ic, l:w.l, c:'' })),
       // sbloccato Elementare, solo le parole già trovate (le altre restano da scoprire)
-      more: has('sw:parole') ? (fw => `<details class="sub" data-a="parl"${openAch.has('parl')?' open':''}><summary>Parole di Elementare trovate (${fw.length}/${PAROLE.size})</summary><ul>${
-        PAROLEG.map(([ic,t,ws]) => [ic, t, ws.length, ws.filter(w=>fw.includes(w)).sort(byIt)]).filter(g=>g[3].length).map(([ic,t,n,f])=>`<li>${ic} ${t} (${f.length}/${n}): ${f.map(w=>`<span data-i="${PARI.get(w).filter(i=>found[i]).join()}">${w}</span>`).join(', ')}</li>`).join('')
+      more: has('sw:parole') ? (fw => `<details class="sub" data-a="parl"${openAch.has('parl')?' open':''}><summary>Parole di Elementare trovate (${fw.length}/${PAROLE.size})</summary><ul class="grp">${
+        PAROLEG.map(([ic,t,ws]) => [ic, t, ws.length, ws.filter(w=>fw.includes(w)).sort(byIt)]).filter(g=>g[3].length).map(([ic,t,n,f])=>`<li><b>${ic} ${t}</b> (${f.length}/${n}):<span class="fc"> ${f.map(w=>`<span data-i="${PARI.get(w).filter(i=>found[i]).join()}">${w}</span>`).join(', ')}</span></li>`).join('')
       }</ul></details>`)([...PAROLE].filter(w=>PARI.get(w).some(i=>found[i]))) : '' },
     { k:'pp', ic:'👥', t:'Persone beccate', info: fmtN(popFound)+' persone su '+fmtN(POP), items: PPS.map(([q,l])=>it('pp'+q,'👥',l,q+'%')) },
     { k:'e', ic:'🧭', t:'Esplorazione', items: [it('e:r','🇮🇹','Giro d’Italia',regsTouched()+'/'+D.regs.length), it('e:p','🧭','Giro delle province',provsTouched()+'/'+NP)] },
@@ -725,13 +735,25 @@ $('inp').addEventListener('input',e=>{
 });
 // ---- tema: automatico (segue il sistema) -> chiaro -> scuro; scelta salvata a parte in localStorage['comuniQuizTheme'] ----
 const THEMES = [['', '◐', 'automatico'], ['light', '☀', 'chiaro'], ['dark', '☾', 'scuro']];
-function showTheme(){ const t = document.documentElement.dataset.theme || '', [, icon, l] = THEMES.find(x=>x[0]===t) || THEMES[0], b = $('theme'); b.textContent = icon; b.title = 'Tema: '+l; b.setAttribute('aria-label', 'Tema: '+l); }
-$('theme').onclick = ()=>{
-  const root = document.documentElement, k = THEMES.findIndex(x=>x[0]===(root.dataset.theme||'')), t = THEMES[(k+1)%THEMES.length][0];
+function showTheme(){ const t = document.documentElement.dataset.theme || ''; document.querySelectorAll('#themeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t===t)); }
+document.querySelectorAll('#themeSeg button').forEach(b => b.onclick = ()=>{
+  const root = document.documentElement, t = b.dataset.t;
   if(t) root.dataset.theme = t; else delete root.dataset.theme;
   try{ if(t) localStorage.setItem('comuniQuizTheme', t); else localStorage.removeItem('comuniQuizTheme'); }catch(e){}
-  showTheme(); draw(); if(running) $('inp').focus();
-};
+  showTheme(); draw();
+});
+// impostazioni ⚙️: livello, tema, suoni, laghi e fiumi in un riquadro che non blocca la pagina (si chiude con ⚙️, Esc o cliccando fuori)
+const setBtn = $('settings'), setBox = $('setbox');
+function setOpen(o, refocus = true){ setBox.hidden = !o; setBtn.setAttribute('aria-expanded', o); if(o) (setBox.querySelector('[aria-pressed="true"]') || setBox.querySelector('button')).focus(); else if(running && refocus) $('inp').focus(); }
+setBtn.onclick = ()=> setOpen(setBox.hidden);
+document.addEventListener('pointerdown', e => { if(!setBox.hidden && !e.target.closest('.setwrap')) setOpen(false, false); });
+document.addEventListener('keydown', e => { if(e.key==='Escape' && !setBox.hidden){ setOpen(false); setBtn.focus(); } });
+function showLevel(){ document.querySelectorAll('#levelSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lv===level)); $('levelInfo').textContent = LEVELS.find(x=>x[0]===level)[2]; }
+document.querySelectorAll('#levelSeg button').forEach(b => b.onclick = ()=>{
+  level = b.dataset.lv; try{ if(level==='normale') localStorage.removeItem('comuniQuizLevel'); else localStorage.setItem('comuniQuizLevel', level); }catch(e){}
+  showLevel(); hideInfo();
+});
+showLevel();
 if(window.matchMedia){ const mq = matchMedia('(prefers-color-scheme: dark)'); (mq.addEventListener ? mq.addEventListener('change', draw) : mq.addListener(draw)); }
 // Schede del pannello laterale: Regioni / Traguardi
 // telefono: il pannello è una linguetta in basso; una scheda la apre, la freccia la apre e la chiude
@@ -740,13 +762,13 @@ $('sheet').onclick = () => setSheet(!sideEl.classList.contains('open'));
 document.querySelectorAll('.tabs button[role=tab]').forEach(b => b.onclick = () => { if(isPhone()) setSheet(true);
   document.querySelectorAll('.tabs button[role=tab]').forEach(x => { const on = x===b; x.setAttribute('aria-selected', on); $(x.getAttribute('aria-controls')).hidden = !on; });
 });
-function showSnd(){ const b = $('snd'), l = 'Suoni dei traguardi: '+(sndOn ? 'accesi' : 'spenti'); b.textContent = sndOn ? '🔊' : '🔇'; b.title = l; b.setAttribute('aria-label', l); b.setAttribute('aria-pressed', sndOn); }
-function showWater(){ const b = $('water'), l = 'Laghi e fiumi: '+(waterOn ? 'visibili' : 'nascosti'); b.title = l; b.setAttribute('aria-label', l); b.setAttribute('aria-pressed', waterOn); }
+function showSnd(){ const b = $('snd'), l = 'Suoni dei traguardi: '+(sndOn ? 'accesi' : 'spenti'); b.textContent = sndOn ? '🔊 Accesi' : '🔇 Spenti'; b.title = l; b.setAttribute('aria-label', l); b.setAttribute('aria-pressed', sndOn); }
+function showWater(){ const b = $('water'), l = 'Laghi e fiumi: '+(waterOn ? 'visibili' : 'nascosti'); b.textContent = waterOn ? '💧 Visibili' : '💧 Nascosti'; b.title = l; b.setAttribute('aria-label', l); b.setAttribute('aria-pressed', waterOn); }
 $('water').onclick = ()=>{ waterOn = !waterOn; try{ if(waterOn) localStorage.removeItem('comuniQuizWater'); else localStorage.setItem('comuniQuizWater', '0'); }catch(e){} showWater(); draw(); };
 showWater();
 $('snd').onclick = ()=>{
   sndOn = !sndOn; try{ if(sndOn) localStorage.setItem('comuniQuizSound', '1'); else localStorage.removeItem('comuniQuizSound'); }catch(e){}
-  showSnd(); playSnd('ach'); if(running) $('inp').focus();
+  showSnd(); playSnd('ach');
 };
 showTheme(); showSnd();
 // spiegazione dei punti rarità: tooltip col mouse, avviso al clic (anche da telefono)

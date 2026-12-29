@@ -17,7 +17,7 @@ Qualche aiuto:
 - **Le parole piccole si possono saltare**: “Reggio Emilia” trova Reggio nell’Emilia.
 - **In Alto Adige valgono anche i nomi tedeschi**: “Bozen” trova Bolzano.
 - **Comuni con lo stesso nome** (per esempio i due Castro, in Lombardia e in Puglia) si colorano insieme.
-- **Sei bloccato?** Clicca su un comune ancora vuoto: vedi l’iniziale e il numero di lettere, e se vuoi anche la soluzione. Per alcuni comuni piccoli o curiosi c’è anche un indizio: una curiosità, che resta da leggere anche dopo averlo trovato. Quando trovi uno di questi comuni, la curiosità compare anche sullo schermo.
+- **Sei bloccato?** Clicca su un comune ancora vuoto: vedi l’iniziale e il numero di lettere. Nelle impostazioni ⚙️ scegli il livello: a Facile puoi anche farti rivelare il nome, a Difficile vedi solo regione e provincia. Per alcuni comuni piccoli o curiosi c’è anche un indizio: una curiosità, che resta da leggere anche dopo averlo trovato. Quando trovi uno di questi comuni, la curiosità compare anche sullo schermo.
 - **Mappa**: trascina per spostarti, usa la rotella o due dita per lo zoom.
 
 ## Cosa c’è nel gioco
@@ -32,9 +32,9 @@ Qualche aiuto:
   E qualche obiettivo segreto da scoprire.
 - Il punteggio delle “persone beccate”: quanti abitanti hanno i comuni che hai trovato (dati ISTAT).
 - I punti rarità: più il comune è piccolo, più vale. E obiettivi per i borghi, i microcomuni e il comune più piccolo di ogni provincia.
-- Tema chiaro e scuro.
+- Impostazioni ⚙️: livello (Facile, Normale, Difficile), tema chiaro o scuro, suoni, laghi e fiumi.
 - Laghi e fiumi principali sulla mappa, per orientarsi (pulsante 💧 per nasconderli).
-- Suoni per i traguardi (spenti all’inizio, pulsante 🔇/🔊): una «bolla» per quelli normali, una fanfara per i più difficili, una musica più grande per una provincia o una regione completata e per i 1.000 comuni.
+- Suoni per i traguardi (spenti all’inizio, si accendono nelle impostazioni ⚙️): una «bolla» per quelli normali, una fanfara per i più difficili, una musica più grande per una provincia o una regione completata e per i 1.000 comuni.
 - I progressi si salvano da soli: chiudi la pagina e riprendi quando vuoi, sullo stesso dispositivo e browser.
 
 ## Privacy
