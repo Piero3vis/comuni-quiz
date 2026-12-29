@@ -25,9 +25,15 @@
     <input id="inp" type="text" placeholder="Scrivi il nome di un comune per iniziare…" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="stat"><span id="cnt">0</span> / <span id="tot">0</span><small>comuni</small></div>
     <div class="stat" id="time">0:00:00<small>tempo</small></div>
-    <button id="water" class="icon" aria-pressed="true" aria-label="Laghi e fiumi: visibili" title="Laghi e fiumi: visibili">💧</button>
-    <button id="snd" class="icon" aria-pressed="false" aria-label="Suoni dei traguardi: spenti" title="Suoni dei traguardi: spenti">🔇</button>
-    <button id="theme" class="icon" aria-label="Tema: automatico" title="Tema: automatico">◐</button>
+    <div class="setwrap">
+      <button id="settings" class="icon" aria-expanded="false" aria-controls="setbox" aria-label="Impostazioni" title="Impostazioni">⚙️</button>
+      <div id="setbox" class="setbox" role="group" aria-label="Impostazioni" hidden>
+        <div class="setrow"><span class="sl">Livello</span><div class="seg" id="levelSeg" role="group" aria-label="Livello"><button data-lv="facile" aria-pressed="false">Facile</button><button data-lv="normale" aria-pressed="true">Normale</button><button data-lv="difficile" aria-pressed="false">Difficile</button></div><p class="sd" id="levelInfo"></p></div>
+        <div class="setrow"><span class="sl">Tema</span><div class="seg" id="themeSeg" role="group" aria-label="Tema"><button data-t="" aria-pressed="true">◐ Automatico</button><button data-t="light" aria-pressed="false">☀ Chiaro</button><button data-t="dark" aria-pressed="false">☾ Scuro</button></div></div>
+        <div class="setrow sw"><span class="sl">Suoni dei traguardi</span><button id="snd" aria-pressed="false" aria-label="Suoni dei traguardi: spenti" title="Suoni dei traguardi: spenti">🔇 Spenti</button></div>
+        <div class="setrow sw"><span class="sl">Laghi e fiumi</span><button id="water" aria-pressed="true" aria-label="Laghi e fiumi: visibili" title="Laghi e fiumi: visibili">💧 Visibili</button></div>
+      </div>
+    </div>
     <button class="primary" id="go">Inizia</button>
     <button id="giveup" disabled aria-label="Mi arrendo"><span class="gi" aria-hidden="true">🏳️</span><span class="lbl">Mi arrendo</span></button>
   </div>

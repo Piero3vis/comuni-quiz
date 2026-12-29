@@ -15,7 +15,17 @@ h1{font-size:20px;margin:0 0 10px;font-weight:650}
 .stat small{display:block;font-size:11px;color:var(--muted);font-weight:400}
 button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
 button.icon{width:40px;padding:9px 0;font-size:17px;line-height:1}
-#water[aria-pressed="false"]{opacity:.5;filter:grayscale(1)}
+/* impostazioni ⚙️: riquadro sotto il pulsante, non blocca la pagina */
+.setwrap{position:relative}
+.setbox{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:310px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px 14px}
+.setrow{padding:10px 0;border-top:1px solid var(--line)}.setrow:first-child{border-top:0}
+.setrow .sl{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.setrow.sw{display:flex;align-items:center;justify-content:space-between;gap:10px}.setrow.sw .sl{margin:0}
+.setrow .seg{margin:0;flex-wrap:wrap}.setrow .seg button{font-size:13px;padding:4px 11px}
+.setrow.sw button{font-size:13px;padding:4px 11px;border-radius:999px;white-space:nowrap}
+.setrow.sw button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.setrow .sd{margin:7px 0 0;font-size:12px;color:var(--muted);line-height:1.35}
+.lvlink{display:block;margin-top:6px;padding:0;border:0;background:none;color:var(--muted);font-size:12px;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}.lvlink:hover{color:var(--text)}
 button.primary{background:var(--accent);color:var(--accent-t);border-color:transparent;font-weight:600}
 /* #go mentre si gioca ("Pausa"): arancio, così si distingue da Inizia / Riprendi (verde) */
 :root{--pause:#b45309;--pause-t:#fff}
@@ -54,7 +64,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .dot.it{background:linear-gradient(90deg,#009246 33%,#fff 33% 66%,#ce2b37 66%)}
 #regs .c{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;text-align:right;min-width:64px}#regs .c b{font-weight:inherit}
 .prov .pc,.prov0 .pc{font-size:12px;min-width:32px;text-align:right}#regs .prov .c,#regs .prov0 .c{min-width:48px}
-#regs[data-sort="num"] .pc{font-weight:400;color:var(--muted)}#regs[data-sort="num"] .c b{font-weight:600;color:var(--text)}
+#regs[data-sort="num"] .pc{font-weight:400;color:var(--muted)}#regs[data-sort="num"] .c{font-weight:600;color:var(--text)}
 .rbar{grid-column:2/-1;height:7px;background:var(--line);border-radius:4px;overflow:hidden}
 .rbar i{display:block;height:100%;width:0;border-radius:4px;transition:width .4s cubic-bezier(.22,1,.36,1)}
 .pbar{flex:none;width:28px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.pbar i{display:block;height:100%;border-radius:2px}
@@ -77,7 +87,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .cat .info{font-size:12px;color:var(--muted);padding:0 4px 4px 34px}
 .ai{display:flex;font-size:13px;padding:2px 4px 2px 34px;gap:6px}.ai.lock{color:var(--muted)}.ai .c{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ai small{display:block;font-size:12px;color:var(--muted);margin:1px 0 2px}.ai small.st{color:var(--text)}
-.sub{padding:2px 4px 0 34px;font-size:13px}.sub summary{cursor:pointer;color:var(--muted)}.sub ul{margin:2px 0 0 14px;padding:0;list-style:none;color:var(--muted)}.sub li b{font-weight:600}.sub [data-i]{cursor:default}.sub [data-i]:hover,.sub summary:hover{color:var(--text)}
+.sub{padding:4px 4px 0 34px;font-size:13px}.sub summary{cursor:pointer;color:var(--text);font-weight:600}.sub ul{margin:4px 0 2px 14px;padding:0;list-style:none;color:var(--text)}.sub li{padding:1px 0}.sub li b{font-weight:600}
+/* liste a gruppi (isole, cammini, storia…): un blocco per gruppo, titolo sopra e comuni sotto */
+.sub ul.grp>li{margin:8px 0;padding:1px 0 1px 9px;border-left:3px solid var(--line)}.sub .fc{display:block;margin-top:1px}.sub [data-i]{cursor:default}.sub [data-i]:hover,.sub summary:hover{color:var(--accent)}
 .empty{font-size:13px;color:var(--muted);padding:12px 4px}
 .msg{margin-top:10px;color:var(--muted);font-size:13px}
 .mobnote{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;padding:6px 6px 6px 12px;font-size:13px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px}.mobnote[hidden]{display:none}.mobnote button{border:0;background:none;color:inherit;font-size:15px;padding:4px 8px;cursor:pointer}
@@ -122,8 +134,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
   /* la pagina non scorre: si muovono solo la mappa e il pannello (testo e crediti stanno in fondo al pannello) */
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   .wrap{position:relative;padding:8px}
-  h1{font-size:16px;margin:4px 128px 8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #theme,#snd,#water{position:absolute;top:6px;right:8px;width:36px;padding:6px 0}#snd{right:48px}#water{right:88px}
+  h1{font-size:16px;margin:4px 48px 8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .setwrap{position:absolute;top:6px;right:8px}#settings{width:36px;padding:6px 0}
+  .setbox{width:min(330px,calc(100vw - 16px));top:calc(100% + 6px)}
   .bar{gap:6px 10px;padding:8px}
   #inp{flex-basis:100%;font-size:16px;padding:8px 10px}
   .stat{font-size:15px}.stat small{display:none}

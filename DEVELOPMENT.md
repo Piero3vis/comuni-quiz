@@ -11,7 +11,7 @@ Technical documentation for the quiz. For players, see [README.md](README.md); f
 - Side panel with two tabs. "Regioni": regions with percentage, found/total and a bar, sortable A-Z, by % or by comuni missing; provinces with a small bar.
   "Traguardi": total unlocked with a bar, filter (all, unlocked, to do), one collapsible category per group with its own bar.
 - Giving up shows every comune (map and side list) and is saved; "Ricomincia" clears the game and starts over.
-- Click an unfound comune for a hint (first letter, length) and an optional reveal.
+- Click an unfound comune for a hint; what it shows depends on the level in the ⚙️ settings (Facile: first letter, length, curiosità and a reveal button; Normale, the default: no reveal; Difficile: only region and province).
 - Achievements: milestones (including 666), secret ones (69, 420) shown only with a cryptic name until unlocked, quarter/half/complete per province and region, one comune in every region and in every province, all capoluoghi (119, co-capoluoghi included),
   the timed challenges in the "A tempo" category (Raffica 10 in 1 minute, 20 in 1 minute, 50 and 100 in 5 minutes, 250 in 15, 500 in 30, 10 capoluoghi in 1 minute, 10 borghi in 5 minutes, 10 with the same initial in 1 minute; game time, personal record shown and saved),
   "Da costa a costa" (9 sea pairs: two coastal comuni on different seas joined by found inland comuni that border each other),
@@ -26,7 +26,7 @@ Technical documentation for the quiz. For players, see [README.md](README.md); f
   milestones at 1%, 10%, 25%, 50%, 75% and 100% of the population. Next to it, "punti rarità": small comuni are worth more (log scale); hover or click 💎 for a short explanation.
 - Small comuni: borghi/paesini/microcomuni achievements (under 1000/500/100 inhabitants), a "comune raro" toast under 100,
   and provincial treasures (the least populated comune of each province).
-- Light/dark theme button in the top bar (automatic → light → dark), remembered in `localStorage` (`comuniQuizTheme`).
+- ⚙️ settings in the top bar: level, theme (automatic, light, dark), achievement sounds, lakes and rivers; each remembered in `localStorage` (`comuniQuizLevel`, `comuniQuizTheme`, `comuniQuizSound`, `comuniQuizWater`).
 - Progress is saved in the browser (`localStorage`, key `comuniQuizV1`).
 
 ## Run locally
