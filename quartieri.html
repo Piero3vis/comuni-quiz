@@ -7,9 +7,9 @@
 <!-- stesso tema del quiz dei comuni (localStorage['comuniQuizTheme']), applicato prima del primo disegno -->
 <script>try{const t=localStorage.getItem('comuniQuizTheme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
-:root{--bg:#f6f5f1;--panel:#fff;--text:#1b1b1a;--muted:#6b6a66;--line:#d9d7cf;--accent:#1f6f4a;--map-bg:#e9eef2;--nb:#e2e4e1;--nbline:rgba(0,0,0,.22);--unf:#cfd3d6;--stroke:rgba(0,0,0,.35);--edge:#111}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--map-bg:#1a2329;--nb:#272c2f;--nbline:rgba(255,255,255,.16);--unf:#3a4247;--stroke:rgba(255,255,255,.3);--edge:#fff}}
-:root[data-theme="dark"]{--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--map-bg:#1a2329;--nb:#272c2f;--nbline:rgba(255,255,255,.16);--unf:#3a4247;--stroke:rgba(255,255,255,.3);--edge:#fff}
+:root{--bg:#f6f5f1;--panel:#fff;--text:#1b1b1a;--muted:#6b6a66;--line:#d9d7cf;--accent:#1f6f4a;--map-bg:#e9eef2;--nb:#e2e4e1;--nbline:rgba(0,0,0,.22);--unf:#cfd3d6;--stroke:rgba(0,0,0,.35);--edge:#111;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--map-bg:#1a2329;--nb:#272c2f;--nbline:rgba(255,255,255,.16);--unf:#3a4247;--stroke:rgba(255,255,255,.3);--edge:#fff;--bad:#f2867f}}
+:root[data-theme="dark"]{--bg:#161715;--panel:#20211f;--text:#ececea;--muted:#9a9993;--line:#34352f;--accent:#4fb383;--map-bg:#1a2329;--nb:#272c2f;--nbline:rgba(255,255,255,.16);--unf:#3a4247;--stroke:rgba(255,255,255,.3);--edge:#fff;--bad:#f2867f}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{max-width:1240px;margin:0 auto;padding:16px}
@@ -30,6 +30,9 @@ canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .side ul{list-style:none;margin:0;padding:0;font-size:14px}.side li{padding:3px 0;border-bottom:1px solid var(--line);cursor:default}.side li:last-child{border:0}
 .side li .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
 .side li.miss{color:var(--muted)}
+/* avvisi come nel quiz dei comuni: riquadro in alto sulla mappa e bordo rosso sulla casella */
+#inp.shake{border-color:var(--bad)}
+#dup{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--panel);color:var(--text);border:2px solid var(--bad);border-radius:10px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.3);opacity:0;transition:opacity .25s;pointer-events:none;z-index:6;max-width:80%;text-align:center}
 #msg{min-height:20px;font-size:13px;color:var(--muted);margin-top:6px}
 .note{font-size:12px;color:var(--muted);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 .note a{color:inherit}
@@ -128,18 +131,25 @@ $('list').addEventListener('mouseover', e => { const li = e.target.closest('li[d
 $('list').addEventListener('mouseleave', () => { flash = []; draw(); });
 
 let flashT = 0; const blink = ids => { flash = ids; draw(); clearTimeout(flashT); flashT = setTimeout(() => { flash = []; draw(); }, 1500); };
+// avvisi come nel quiz dei comuni: «Già indovinato» (la zona lampeggia, il testo resta un attimo e poi si cancella) e «Nessun quartiere si chiama così» con Invio
+const dupEl = document.createElement('div'); dupEl.id = 'dup'; dupEl.setAttribute('role', 'status'); $('box').appendChild(dupEl);
+let dupT = 0, dupClr = 0;
+function notice(text, ids){
+  dupEl.textContent = text; dupEl.style.opacity = 1; $('inp').classList.add('shake'); if(ids) blink(ids);
+  clearTimeout(dupT); dupT = setTimeout(() => { dupEl.style.opacity = 0; $('inp').classList.remove('shake'); }, 1800);
+}
 $('inp').addEventListener('input', () => {
   const v = $('inp').value; if(!v.trim()) return;
   const hit = keys.get(norm(v)) || loose.get(lk(v)); if(!hit) return;
-  $('inp').value = '';
   const nw = hit.filter(i => !found[i]);
-  if(!nw.length){ $('msg').textContent = 'Già trovato: ' + hit.map(i => D.nil[i].n).join(', '); hideInfo(); blink(hit); return; }
+  if(!nw.length){ hideInfo(); notice('Già indovinato: ' + hit.map(i => D.nil[i].n).join(', '), hit); clearTimeout(dupClr); dupClr = setTimeout(() => { if($('inp').value === v) $('inp').value = ''; }, 1500); return; }
+  $('inp').value = '';
   const typed = v.trim(), nice = i => [...D.nil[i].parts, ...D.nil[i].alias].find(s => norm(s) === norm(typed) || norm(s.replace(/^Quartiere /, '')) === norm(typed) || lk(s) === lk(typed));
   nw.forEach(i => { found[i] = 1; count++; said[i] = nice(i) ? nice(i).replace(/^Quartiere /, '') : D.nil[i].parts[0]; });
   $('msg').textContent = 'Trovato: ' + nw.map(i => D.nil[i].n).join(' e ') + (count === N ? ' — tutta ' + D.city + '! 🎉' : '');
   hideInfo(); store(); side(); blink(nw);
 });
-$('inp').addEventListener('keydown', e => { if(e.key === 'Enter' && $('inp').value.trim()) $('msg').textContent = 'Nessun quartiere si chiama così'; });
+$('inp').addEventListener('keydown', e => { const v = $('inp').value; if(e.key === 'Enter' && v.trim() && !keys.get(norm(v)) && !loose.get(lk(v))) notice('Nessun quartiere si chiama così'); });
 
 cv.addEventListener('wheel', e => { e.preventDefault(); hideInfo(); const r = cv.getBoundingClientRect(), cx = e.clientX-r.left, cy = e.clientY-r.top, ns = Math.max(minScale*.8, Math.min(minScale*15, scale*Math.exp(-e.deltaY*.0015))), k = ns/scale; ox = cx-(cx-ox)*k; oy = cy-(cy-oy)*k; scale = ns; draw(); }, { passive: false });
 // come nella mappa dei comuni: il nome solo al passaggio del mouse sulle zone trovate (e sui confinanti trovati nel quiz); un clic apre il riquadro, con l'indizio se la zona manca

@@ -350,6 +350,27 @@ async function runGiveUp(){
   console.log('avviso telefono: computer', deskNote, '| telefono', phoneNote, '| chiuso', closed, '| dopo', again);
   ok(deskNote && !phoneNote && closed === 'true,1' && again, 'avviso telefono: solo su telefono, la ✕ lo chiude per sempre');
 }
+// quartieri: «Già indovinato» e «Nessun quartiere si chiama così» come nel quiz dei comuni (riquadro sulla mappa, bordo rosso, testo cancellato dopo un attimo)
+async function runQuartieri(){
+  const ok = (cond, msg) => { if (!cond) { console.error('FAIL (quartieri): ' + msg); process.exitCode = 1; } };
+  const errors = [], dom = new JSDOM(fs.readFileSync(path.join(root, 'quartieri.html'), 'utf8'), { runScripts: 'dangerously', url: 'http://localhost/quartieri.html?c=napoli', pretendToBeVisual: true,
+    beforeParse(w){
+      w.Path2D = class { addPath(){} }; w.matchMedia = () => ({ matches: false, addEventListener(){}, addListener(){} }); w.fetch = u => Promise.resolve({ json: () => JSON.parse(fs.readFileSync(path.join(root, u), 'utf8')) });
+      const noop = new Proxy(function(){}, { get: (t,k)=> k==='isPointInPath' ? ()=>false : (k==='measureText'? ()=>({width:0}) : noop), apply: ()=>undefined, set: ()=>true });
+      w.HTMLCanvasElement.prototype.getContext = ()=>noop; w.addEventListener('error', e=>errors.push(e.message)); w.localStorage.clear();
+    }});
+  await new Promise(r=>setTimeout(r,800));
+  const w = dom.window, d = w.document, $ = id => d.getElementById(id), inp = $('inp'), dup = $('dup');
+  const type = v => { inp.value = v; inp.dispatchEvent(new w.Event('input')); }, enter = () => inp.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' }));
+  type('Bagnoli'); const first = [inp.value, $('msg').textContent, dup.style.opacity || '0'].join('|');
+  type('Fuorigrotta'); const again = [inp.value, dup.textContent, dup.style.opacity, inp.classList.contains('shake')].join('|'); enter(); const enterDup = dup.textContent;
+  await new Promise(r=>setTimeout(r,2000)); const cleared = [inp.value, dup.style.opacity, inp.classList.contains('shake')].join('|');
+  inp.value = 'Atlantide'; enter(); const none = [inp.value, dup.textContent, dup.style.opacity].join('|');
+  dom.window.close();
+  console.log('quartieri: trovato', first, '| di nuovo', again, '| invio', enterDup, '| dopo', cleared, '| sconosciuto', none);
+  ok(first === '|Trovato: Bagnoli – Fuorigrotta|0' && again === 'Fuorigrotta|Già indovinato: Bagnoli – Fuorigrotta|1|true' && enterDup === 'Già indovinato: Bagnoli – Fuorigrotta', 'quartiere già trovato: avviso sulla mappa, testo ancora nella casella');
+  ok(cleared === '|0|false' && none === 'Atlantide|Nessun quartiere si chiama così|1' && !errors.length, 'quartieri: testo cancellato dopo un attimo, avviso per un nome sconosciuto' + (errors.length ? ': ' + errors.join('; ') : ''));
+}
 // curiosità: nessun testo contiene il nome del comune; il riquadro del clic mostra il menu chiuso (indizio prima, curiosità dopo)
 async function runFacts(){
   const map = JSON.parse(fs.readFileSync(path.join(root, 'data/map.json'), 'utf8')), facts = JSON.parse(fs.readFileSync(path.join(root, 'data/facts.json'), 'utf8'));
@@ -726,4 +747,4 @@ async function runBig(){
   ok(extList[0] === '1. Roma' && extList[1] === '2. Ravenna' && extSum === 'Più estesi trovati (' + extList.length + ')' && extList.length >= 10, 'elenco dei più estesi trovati, in ordine di superficie');
   ok(errors.length === 0, 'errori JS: ' + errors.join('; ')); dom.window.close();
 }
-(async()=>{ await runBig(); await runChallenges(); await runFacts(); await runTimer(); await runGiveUp(); await run('single-file', 'dist/quiz.html', false); await run('multi-file', 'index.html', true); console.log('contatore di visite: richieste bloccate nei test', gcCalls.length); console.log(process.exitCode ? 'TEST FALLITO' : 'OK'); process.exit(process.exitCode || 0); })();
+(async()=>{ await runQuartieri(); await runBig(); await runChallenges(); await runFacts(); await runTimer(); await runGiveUp(); await run('single-file', 'dist/quiz.html', false); await run('multi-file', 'index.html', true); console.log('contatore di visite: richieste bloccate nei test', gcCalls.length); console.log(process.exitCode ? 'TEST FALLITO' : 'OK'); process.exit(process.exitCode || 0); })();
