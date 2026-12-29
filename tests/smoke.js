@@ -127,7 +127,7 @@ async function run(label, htmlFile, useFetch){
     const mrl = subTxt('mrl'), il = subTxt('il'), gcl = subTxt('gcl');
     ok(mrl.includes('Le quattro repubbliche marinare (4/4): Amalfi, Genova, Pisa, Venezia'), 'comuni trovati delle repubbliche marinare: ' + mrl.join(' | '));
     ok(il.some(t => t.startsWith('Isole Eolie (4/4): Leni, Lipari, Malfa, Santa Marina Salina')) && !il.some(t => /^Tutte le isole/.test(t)) && /^Comuni trovati \(\d+\)$/.test(subSum('il')), 'comuni trovati delle isole: ' + il.slice(0, 2).join(' | '));
-    ok(gcl[0] === '1. Roma' && /^Grandi città trovate \(\d+\)$/.test(subSum('gcl')) && /^Tappe trovate \(\d+\)$/.test(subSum('wl')) && ['hl', 'mll', 'cgl', 'fl'].every(a => /^Comuni trovati \(\d+\)$/.test(subSum(a))), 'liste dei comuni trovati in grandi città, cammini, storia, minoranze, cognomi, confini');
+    ok(gcl[0] === '1. Roma' && /^Grandi città trovate \(\d+\)$/.test(subSum('gcl')) && /^Tappe trovate \(\d+\)$/.test(subSum('wl')) && ['hl', 'mll', 'nsl', 'nvl', 'fl'].every(a => /^Comuni trovati \(\d+\)$/.test(subSum(a))), 'liste dei comuni trovati in grandi città, cammini, storia, minoranze, nomi in comune, confini');
     const bad = [...d.querySelectorAll('#achlist .sub [data-i]')].flatMap(e => e.dataset.i.split(',')).filter(i => !d.querySelector('#regs li[data-i="' + i + '"]:not(.miss)'));
     ok(bad.length === 0, 'le liste citano solo comuni trovati (' + bad.length + ' no)'); }
   ok(confRows.join() === '39,87,27,25,7,1' && /^🛂 Giro delle frontiere/.test(giro), 'comuni di confine e giro delle frontiere');
@@ -189,8 +189,8 @@ async function run(label, htmlFile, useFetch){
   // ordine per tema: gruppi con titolo, Traguardi prima, Segreti in fondo; con il filtro i gruppi vuoti spariscono
   const heads = () => [...d.querySelectorAll('#achlist h3.ag')].map(h=>h.textContent), cats = () => [...d.querySelectorAll('#achlist details.cat')].map(c=>c.dataset.a);
   const catOrder = cats(), at = k => catOrder.indexOf(k);
-  ok(heads().join('|') === 'Progressi|Sfide|Geografia|Città e borghi|Cultura e storia|Segreti', 'titoli dei gruppi dei traguardi: ' + heads().join('|'));
-  ok(catOrder[0] === 'm' && catOrder[catOrder.length-1] === 's' && at('p50') < at('tm') && at('cc') < at('c') && at('x') < at('w') && catOrder.length === 34 && at('bb') + 1 === at('qt') && at('lg') + 1 === at('cg') && at('mr') + 1 === at('ml') && at('t') + 1 === at('bb') && at('k') + 1 === at('lg') && at('cap') + 1 === at('ext') && at('x') + 1 === at('gc') && at('gc') + 1 === at('b1000') && at('b100') + 1 === at('t') && at('qt') + 1 === at('w'), 'ordine delle categorie: ' + catOrder.join(','));
+  ok(heads().join('|') === 'Progressi|Sfide|Geografia|Città e borghi|Cultura e storia|Nomi in comune|Segreti', 'titoli dei gruppi dei traguardi: ' + heads().join('|'));
+  ok(catOrder[0] === 'm' && catOrder[catOrder.length-1] === 's' && at('p50') < at('tm') && at('cc') < at('c') && at('x') < at('w') && catOrder.length === 38 && at('bb') + 1 === at('qt') && at('lg') + 1 === at('i') && at('nm') + 1 === at('nf') && at('nv') + 1 === at('s') && at('mr') + 1 === at('ml') && at('t') + 1 === at('bb') && at('k') + 1 === at('lg') && at('cap') + 1 === at('ext') && at('x') + 1 === at('gc') && at('gc') + 1 === at('b1000') && at('b100') + 1 === at('t') && at('qt') + 1 === at('w'), 'ordine delle categorie: ' + catOrder.join(','));
   d.querySelector('#achfilt button[data-f="done"]').click();
   const orphan = [...d.querySelectorAll('#achlist h3.ag')].filter(h => !(h.nextElementSibling && h.nextElementSibling.matches('details.cat'))).length, doneHeads = heads().length;
   d.querySelector('#achfilt button[data-f="all"]').click();
@@ -480,7 +480,7 @@ async function runChallenges(){
     const row = re => ([...$('achlist').querySelectorAll('.ai')].find(e => re.test(e.textContent)) || {}).textContent || '?';
     const info = () => (d.querySelector('#achlist details[data-a="ch"] .info') || {}).textContent || '';
     const st = re => { const e = [...$('achlist').querySelectorAll('.ai')].find(x => re.test(x.textContent)); return e && e.querySelector('.st') ? e.querySelector('.st').textContent : '?'; };
-    const toasts = []; new w.MutationObserver(() => [...d.querySelectorAll('#mapbox > div')].forEach(el => { if (/^(⛵|🚴|🚲|🚶|💡|⚡|🔥|🎯|🔤|📈|🐓|🦌|💬|🔱|🏞️|🌸|🗣️|🎉|🏷️) /.test(el.textContent) && toasts[toasts.length - 1] !== el.textContent) toasts.push(el.textContent); })).observe(d.getElementById('mapbox'), { subtree: true, childList: true, characterData: true });
+    const toasts = []; new w.MutationObserver(() => [...d.querySelectorAll('#mapbox > div')].forEach(el => { if (/^(⛵|🚴|🚲|🚶|💡|⚡|🔥|🎯|🔤|📈|🐓|🦌|💬|🔱|🏞️|🌸|🗣️|🎉|🏷️|🌊|😇|🔢|🗺️|🔁) /.test(el.textContent) && toasts[toasts.length - 1] !== el.textContent) toasts.push(el.textContent); })).observe(d.getElementById('mapbox'), { subtree: true, childList: true, characterData: true });
     return { w, d, $, type, row, info, st, toasts, errors, dom, saved: () => w.localStorage.getItem('comuniQuizV1'), settle: async () => { let n = -1; while (n !== toasts.length) { n = toasts.length; await new Promise(r => setTimeout(r, 300)); } } };   // finché arrivano avvisi
   };
   // 1. da costa a costa: lungo la costa intorno a Leuca non vale, con un comune dell'entroterra si'
@@ -644,22 +644,22 @@ async function runChallenges(){
     ok(/^🔒/.test(t50) && /^⏱️ Cinquanta in cinque/.test(c50), 'Cinquanta in cinque non sblocca 50 tesori');
     ok(tErr.length === 0, 'errori JS (anche traguardi con id doppio): ' + tErr.join('; '));
   }
-  // 11. stesso cognome: ogni comune del gruppo finisce allo stesso modo; il gruppo completo sblocca il traguardo con l'avviso
+  // 11. nomi in comune (data/nomi.json da scripts/build_nomi.py): temi di comuni-italiani.it/nomi, comuni da map.json; un gruppo completo sblocca il traguardo
   {
-    const cg = read('data/groups.json').cognomi, byName = Object.fromEntries(cg.map(g => [g.name, g]));
-    ok(cg.length === 26 && cg.every(g => g.nota && g.comuni.length >= 4), 'cognomi: 26 gruppi, ognuno con nota e almeno 4 comuni');
-    ok(byName['Sulla strada del vino'].comuni.length === 8 && byName['Di Cadore'].comuni.length === 19 && byName['Agordino'].comuni.length === 9 && byName['Sopra e sotto'].comuni.length === 24, 'cognomi: vino 8, Cadore 19, Agordino 9, 12 coppie sopra/sotto');
-    ok(!byName['Polesine'].comuni.includes('Polesine Zibello') && !byName['Sannio'].comuni.some(nm => /^Sannic/.test(nm)), 'cognomi: niente omonimi di altre zone');
+    const nomi = read('data/nomi.json').temi, grp = (k, nm) => nomi.find(t => t.k === k).gruppi.find(g => g.name === nm), flat = nomi.flatMap(t => t.gruppi);
+    ok(nomi.map(t => t.k).join() === 'nf,ns,no,nz,nv' && flat.length >= 150 && flat.every(g => g.comuni.length >= 3 && !g.nota), 'nomi in comune: 5 temi, almeno 3 comuni per gruppo');
+    ok(grp('nf', 'Adda').comuni.includes("Cassano d'Adda") && grp('nf', 'Po').comuni.every(nm => /(^|[^A-Za-zÀ-ÿ])Po([^A-Za-zÀ-ÿ]|$)/.test(nm)) && grp('nz', 'Torino e Torinese').comuni.length === 22
+      && !grp('no', 'Nuovo e Nuova').comuni.some(nm => /Castelnuov/.test(nm)) && grp('nv', 'Acqua').comuni.includes('Bevilacqua') && grp('ns', 'San Nicola e San Nicolò').comuni.length >= 10, 'nomi in comune: parole intere, composti, gruppi uniti');
     p = await open();
-    const cgRow = re => ([...p.d.querySelectorAll('#achlist details[data-a="cg"] .ai')].find(e => re.test(e.textContent)) || {}).textContent || '?';
-    const vino = byName['Sulla strada del vino'].comuni.map(idx); vino.slice(0, -1).forEach(p.type); const v0 = cgRow(/Sulla strada del vino/);
-    p.type(vino[vino.length - 1]); const v1 = cgRow(/Sulla strada del vino/); await p.settle();
-    const cToasts = p.toasts, cErr = p.errors, cSaved = p.saved(); p.dom.window.close();
-    p = await open(cSaved); const vLoaded = cgRow(/Sulla strada del vino/); p.dom.window.close();
-    console.log('stesso cognome:', cg.map(g => g.comuni.length).join(','), '|', v0, '->', v1, '|', cToasts.filter(t => t.startsWith('🏷️')).join(' | '));
-    ok(/^🔒.*7\/8/s.test(v0) && /^🏷️ Sulla strada del vino/.test(v1) && cToasts.includes('🏷️ Sulla strada del vino: 🍷 VINOOH!!'), 'cognomi: VINOOH!! con la strada del vino completa');
-    ok(/^🏷️ Sulla strada del vino/.test(vLoaded), 'cognomi: ripristinati al caricamento');
-    ok(cErr.length === 0, 'errori JS: ' + cErr.join('; '));
+    const nRow = re => ([...p.d.querySelectorAll('#achlist details[data-a="no"] .ai')].find(e => re.test(e.textContent)) || {}).textContent || '?';
+    const primo = grp('no', 'Primo').comuni.map(idx); primo.slice(0, -1).forEach(p.type); const v0 = nRow(/Primo/);
+    p.type(primo[primo.length - 1]); const v1 = nRow(/Primo/); await p.settle();
+    const nToasts = p.toasts, nErr = p.errors, nSaved = p.saved(); p.dom.window.close();
+    p = await open(nSaved); const vLoaded = nRow(/Primo/); p.dom.window.close();
+    console.log('nomi in comune:', nomi.map(t => t.k + ' ' + t.gruppi.length).join(', '), '|', v0, '->', v1, '|', nToasts.filter(t => t.startsWith('🔢')).join(' | '));
+    ok(/^🔒.*2\/3/s.test(v0) && /^🔢 Primo/.test(v1) && nToasts.includes('🔢 Primo: tutti i 3 comuni con questo nome!') && v1 === '🔢 Primo3/3', 'nomi in comune: Primo completo con l’avviso');
+    ok(/^🔢 Primo/.test(vLoaded), 'nomi in comune: ripristinati al caricamento');
+    ok(nErr.length === 0, 'errori JS: ' + nErr.join('; '));
   }
   // 9. minoranze linguistiche: dati con fonte, un traguardo per minoranza, Giro delle minoranze
   {

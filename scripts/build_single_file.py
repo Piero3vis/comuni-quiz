@@ -17,7 +17,7 @@ data = json.dumps(
     {"map": json.loads(read("data/map.json")), "groups": json.loads(read("data/groups.json")),
      "extra": json.loads(read("data/extra.json")), "facts": json.loads(read("data/facts.json")),
      "geo": json.loads(read("data/geo.json")), "borghi": json.loads(read("data/borghi.json")),
-     "water": json.loads(read("data/water.json"))},
+     "water": json.loads(read("data/water.json")), "nomi": json.loads(read("data/nomi.json"))},
     ensure_ascii=False, separators=(",", ":"),
 ).replace("</", "<\\/")
 

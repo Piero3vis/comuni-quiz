@@ -1,0 +1,2553 @@
+{
+ "fonte": "Temi da https://www.comuni-italiani.it/nomi/; comuni calcolati da data/map.json (scripts/build_nomi.py).",
+ "temi": [
+  {
+   "k": "nf",
+   "ic": "🌊",
+   "t": "Fiumi e laghi",
+   "info": "Comuni con un fiume o un lago nel nome: tutti quelli d’Adda, del Garda, sul Po…",
+   "gruppi": [
+    {
+     "name": "Adda",
+     "comuni": [
+      "Arzago d'Adda",
+      "Boffalora d'Adda",
+      "Brignano Gera d'Adda",
+      "Calusco d'Adda",
+      "Canonica d'Adda",
+      "Casirate d'Adda",
+      "Cassano d'Adda",
+      "Castelnuovo Bocca d'Adda",
+      "Castiglione d'Adda",
+      "Cavenago d'Adda",
+      "Cervignano d'Adda",
+      "Cornate d'Adda",
+      "Crotta d'Adda",
+      "Fara Gera d'Adda",
+      "Misano di Gera d'Adda",
+      "Paderno d'Adda",
+      "Pozzo d'Adda",
+      "Rivolta d'Adda",
+      "Spino d'Adda",
+      "Trezzo sull'Adda",
+      "Vaprio d'Adda",
+      "Villa d'Adda"
+     ]
+    },
+    {
+     "name": "Garda",
+     "comuni": [
+      "Brenzone sul Garda",
+      "Castelnuovo del Garda",
+      "Costermano sul Garda",
+      "Desenzano del Garda",
+      "Garda",
+      "Limone sul Garda",
+      "Lonato del Garda",
+      "Manerba del Garda",
+      "Moniga del Garda",
+      "Padenghe sul Garda",
+      "Peschiera del Garda",
+      "Polpenazze del Garda",
+      "Puegnago del Garda",
+      "Riva del Garda",
+      "Tremosine sul Garda"
+     ]
+    },
+    {
+     "name": "Lambro",
+     "comuni": [
+      "Cerro al Lambro",
+      "Ponte Lambro",
+      "Salerano sul Lambro",
+      "San Colombano al Lambro",
+      "San Zenone al Lambro",
+      "Vedano al Lambro"
+     ]
+    },
+    {
+     "name": "Oglio",
+     "comuni": [
+      "Canneto sull'Oglio",
+      "Palazzolo sull'Oglio",
+      "Quinzano d'Oglio",
+      "Robecco d'Oglio",
+      "Scandolara Ripa d'Oglio",
+      "Urago d'Oglio",
+      "Vezza d'Oglio"
+     ]
+    },
+    {
+     "name": "Panaro",
+     "comuni": [
+      "Marano sul Panaro",
+      "San Cesario sul Panaro",
+      "San Felice sul Panaro",
+      "Savignano sul Panaro"
+     ]
+    },
+    {
+     "name": "Piave",
+     "comuni": [
+      "Breda di Piave",
+      "Fossalta di Piave",
+      "Mareno di Piave",
+      "Maserada sul Piave",
+      "Musile di Piave",
+      "Noventa di Piave",
+      "Ponte di Piave",
+      "San Donà di Piave",
+      "San Polo di Piave",
+      "Santa Lucia di Piave",
+      "Zenson di Piave"
+     ]
+    },
+    {
+     "name": "Po",
+     "comuni": [
+      "Arena Po",
+      "Bagnolo di Po",
+      "Castagneto Po",
+      "Chignolo Po",
+      "Fontanetto Po",
+      "Frassineto Po",
+      "Martignana di Po",
+      "Martiniana Po",
+      "Monteu da Po",
+      "Morano sul Po",
+      "Pinarolo Po",
+      "Riva del Po",
+      "San Benedetto Po",
+      "San Cipriano Po",
+      "San Daniele Po",
+      "San Sebastiano da Po",
+      "San Zenone al Po",
+      "Serravalle a Po",
+      "Taglio di Po",
+      "Verrua Po"
+     ]
+    },
+    {
+     "name": "Sangro",
+     "comuni": [
+      "Castel di Sangro",
+      "Montebello sul Sangro",
+      "Roio del Sangro",
+      "Sant'Eusanio del Sangro",
+      "Torino di Sangro"
+     ]
+    },
+    {
+     "name": "Tagliamento",
+     "comuni": [
+      "Camino al Tagliamento",
+      "Morsano al Tagliamento",
+      "Pinzano al Tagliamento",
+      "San Martino al Tagliamento",
+      "San Michele al Tagliamento",
+      "San Vito al Tagliamento"
+     ]
+    },
+    {
+     "name": "Tanaro",
+     "comuni": [
+      "Castellino Tanaro",
+      "Cerro Tanaro",
+      "Lequio Tanaro",
+      "Niella Tanaro",
+      "Rocchetta Tanaro"
+     ]
+    },
+    {
+     "name": "Ticino",
+     "comuni": [
+      "Bernate Ticino",
+      "Boffalora sopra Ticino",
+      "Borgo Ticino",
+      "Carbonara al Ticino",
+      "Castelletto sopra Ticino",
+      "Marano Ticino",
+      "Santo Stefano Ticino",
+      "Vizzola Ticino"
+     ]
+    },
+    {
+     "name": "Volturno",
+     "comuni": [
+      "Capriati a Volturno",
+      "Castel Volturno",
+      "Cerro al Volturno",
+      "Colli a Volturno",
+      "Rocchetta a Volturno"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "ns",
+   "ic": "😇",
+   "t": "Santi",
+   "info": "Comuni con lo stesso santo nel nome: tutti i San Giovanni, i San Pietro, le Santa Maria…",
+   "gruppi": [
+    {
+     "name": "San Bartolomeo",
+     "comuni": [
+      "Almenno San Bartolomeo",
+      "San Bartolomeo al Mare",
+      "San Bartolomeo in Galdo",
+      "San Bartolomeo Val Cavargna"
+     ]
+    },
+    {
+     "name": "San Benedetto",
+     "comuni": [
+      "Portico e San Benedetto",
+      "San Benedetto Belbo",
+      "San Benedetto dei Marsi",
+      "San Benedetto del Tronto",
+      "San Benedetto in Perillis",
+      "San Benedetto Po",
+      "San Benedetto Ullano",
+      "San Benedetto Val di Sambro"
+     ]
+    },
+    {
+     "name": "San Biagio",
+     "comuni": [
+      "Monte San Biagio",
+      "San Biagio della Cima",
+      "San Biagio di Callalta",
+      "San Biagio Platani",
+      "San Biagio Saracinisco"
+     ]
+    },
+    {
+     "name": "San Cipriano",
+     "comuni": [
+      "San Cipriano d'Aversa",
+      "San Cipriano Picentino",
+      "San Cipriano Po"
+     ]
+    },
+    {
+     "name": "San Colombano",
+     "comuni": [
+      "San Colombano al Lambro",
+      "San Colombano Belmonte",
+      "San Colombano Certenoli"
+     ]
+    },
+    {
+     "name": "San Damiano",
+     "comuni": [
+      "San Damiano al Colle",
+      "San Damiano d'Asti",
+      "San Damiano Macra"
+     ]
+    },
+    {
+     "name": "San Donato",
+     "comuni": [
+      "San Donato di Lecce",
+      "San Donato di Ninea",
+      "San Donato Milanese",
+      "San Donato Val di Comino"
+     ]
+    },
+    {
+     "name": "San Felice",
+     "comuni": [
+      "Rocca San Felice",
+      "San Felice a Cancello",
+      "San Felice Circeo",
+      "San Felice del Benaco",
+      "San Felice del Molise",
+      "San Felice sul Panaro",
+      "Senale-San Felice/Unsere Liebe Frau im Walde-St. Felix"
+     ]
+    },
+    {
+     "name": "San Germano",
+     "comuni": [
+      "Piedimonte San Germano",
+      "San Germano Chisone",
+      "San Germano Vercellese"
+     ]
+    },
+    {
+     "name": "San Giacomo",
+     "comuni": [
+      "Borgo San Giacomo",
+      "Monte San Giacomo",
+      "Pieve San Giacomo",
+      "San Giacomo degli Schiavoni",
+      "San Giacomo delle Segnate",
+      "San Giacomo Filippo",
+      "San Giacomo Vercellese",
+      "Tovo San Giacomo",
+      "Zibido San Giacomo"
+     ]
+    },
+    {
+     "name": "San Giorgio",
+     "comuni": [
+      "Castel San Giorgio",
+      "Monforte San Giorgio",
+      "Porto San Giorgio",
+      "San Giorgio a Cremano",
+      "San Giorgio a Liri",
+      "San Giorgio Albanese",
+      "San Giorgio Bigarello",
+      "San Giorgio Canavese",
+      "San Giorgio del Sannio",
+      "San Giorgio della Richinvelda",
+      "San Giorgio delle Pertiche",
+      "San Giorgio di Lomellina",
+      "San Giorgio di Nogaro",
+      "San Giorgio di Piano",
+      "San Giorgio in Bosco",
+      "San Giorgio Ionico",
+      "San Giorgio La Molara",
+      "San Giorgio Lucano",
+      "San Giorgio Monferrato",
+      "San Giorgio Morgeto",
+      "San Giorgio Piacentino",
+      "San Giorgio Scarampi",
+      "San Giorgio su Legnano",
+      "Torre San Giorgio"
+     ]
+    },
+    {
+     "name": "San Giovanni",
+     "comuni": [
+      "Borgo San Giovanni",
+      "Castel San Giovanni",
+      "Fornovo San Giovanni",
+      "Luserna San Giovanni",
+      "Monte San Giovanni Campano",
+      "Monte San Giovanni in Sabina",
+      "Motta San Giovanni",
+      "Penna San Giovanni",
+      "Rocca San Giovanni",
+      "Sale San Giovanni",
+      "San Giovanni a Piro",
+      "San Giovanni al Natisone",
+      "San Giovanni Bianco",
+      "San Giovanni del Dosso",
+      "San Giovanni di Fassa-Sèn Jan",
+      "San Giovanni di Gerace",
+      "San Giovanni Gemini",
+      "San Giovanni Ilarione",
+      "San Giovanni in Croce",
+      "San Giovanni in Fiore",
+      "San Giovanni in Galdo",
+      "San Giovanni in Marignano",
+      "San Giovanni in Persiceto",
+      "San Giovanni Incarico",
+      "San Giovanni la Punta",
+      "San Giovanni Lipioni",
+      "San Giovanni Lupatoto",
+      "San Giovanni Rotondo",
+      "San Giovanni Suergiu",
+      "San Giovanni Teatino",
+      "San Giovanni Valdarno",
+      "Sesto San Giovanni",
+      "Villa San Giovanni",
+      "Villa San Giovanni in Tuscia"
+     ]
+    },
+    {
+     "name": "San Giuliano",
+     "comuni": [
+      "San Giuliano del Sannio",
+      "San Giuliano di Puglia",
+      "San Giuliano Milanese",
+      "San Giuliano Terme"
+     ]
+    },
+    {
+     "name": "San Giuseppe",
+     "comuni": [
+      "San Giuseppe Jato",
+      "San Giuseppe Vesuviano",
+      "San Marzano di San Giuseppe"
+     ]
+    },
+    {
+     "name": "San Gregorio",
+     "comuni": [
+      "San Gregorio d'Ippona",
+      "San Gregorio da Sassola",
+      "San Gregorio di Catania",
+      "San Gregorio Magno",
+      "San Gregorio Matese",
+      "San Gregorio nelle Alpi"
+     ]
+    },
+    {
+     "name": "San Lorenzo",
+     "comuni": [
+      "Borgo San Lorenzo",
+      "Castel San Lorenzo",
+      "Poggio San Lorenzo",
+      "San Lorenzo",
+      "San Lorenzo al Mare",
+      "San Lorenzo Bellizzi",
+      "San Lorenzo del Vallo",
+      "San Lorenzo di Sebato/St. Lorenzen",
+      "San Lorenzo Dorsino",
+      "San Lorenzo in Campo",
+      "San Lorenzo Isontino",
+      "San Lorenzo Maggiore",
+      "San Lorenzo Nuovo"
+     ]
+    },
+    {
+     "name": "San Mango",
+     "comuni": [
+      "San Mango d'Aquino",
+      "San Mango Piemonte",
+      "San Mango sul Calore"
+     ]
+    },
+    {
+     "name": "San Marcello",
+     "comuni": [
+      "Poggio San Marcello",
+      "San Marcello",
+      "San Marcello Piteglio"
+     ]
+    },
+    {
+     "name": "San Marco",
+     "comuni": [
+      "Albaredo per San Marco",
+      "Caerano di San Marco",
+      "Cellino San Marco",
+      "San Marco Argentano",
+      "San Marco d'Alunzio",
+      "San Marco dei Cavoti",
+      "San Marco Evangelista",
+      "San Marco in Lamis",
+      "San Marco la Catola"
+     ]
+    },
+    {
+     "name": "San Martino",
+     "comuni": [
+      "Adrara San Martino",
+      "Borgo San Martino",
+      "Campo San Martino",
+      "Cazzago San Martino",
+      "Fara San Martino",
+      "Monte San Martino",
+      "Primiero San Martino di Castrozza",
+      "San Martino al Tagliamento",
+      "San Martino Alfieri",
+      "San Martino Buon Albergo",
+      "San Martino Canavese",
+      "San Martino d'Agri",
+      "San Martino dall'Argine",
+      "San Martino del Lago",
+      "San Martino di Finita",
+      "San Martino di Lupari",
+      "San Martino di Venezze",
+      "San Martino in Badia/St. Martin in Thurn",
+      "San Martino in Passiria/St. Martin in Passeier",
+      "San Martino in Pensilis",
+      "San Martino in Rio",
+      "San Martino in Strada",
+      "San Martino Sannita",
+      "San Martino Siccomario",
+      "San Martino sulla Marrucina",
+      "San Martino Valle Caudina",
+      "Vigano San Martino"
+     ]
+    },
+    {
+     "name": "San Marzano",
+     "comuni": [
+      "San Marzano di San Giuseppe",
+      "San Marzano Oliveto",
+      "San Marzano sul Sarno"
+     ]
+    },
+    {
+     "name": "San Mauro",
+     "comuni": [
+      "San Mauro Castelverde",
+      "San Mauro Cilento",
+      "San Mauro di Saline",
+      "San Mauro Forte",
+      "San Mauro la Bruca",
+      "San Mauro Marchesato",
+      "San Mauro Pascoli",
+      "San Mauro Torinese"
+     ]
+    },
+    {
+     "name": "San Michele",
+     "comuni": [
+      "Chiusa di San Michele",
+      "Dusino San Michele",
+      "Olivetta San Michele",
+      "San Michele al Tagliamento",
+      "San Michele all'Adige",
+      "San Michele di Ganzaria",
+      "San Michele di Serino",
+      "San Michele Mondovì",
+      "San Michele Salentino"
+     ]
+    },
+    {
+     "name": "San Nazzaro",
+     "comuni": [
+      "San Nazzaro",
+      "San Nazzaro Sesia",
+      "San Nazzaro Val Cavargna"
+     ]
+    },
+    {
+     "name": "San Nicola e San Nicolò",
+     "comuni": [
+      "Nughedu San Nicolò",
+      "Ponte San Nicolò",
+      "San Nicola Arcella",
+      "San Nicola Baronia",
+      "San Nicola da Crissa",
+      "San Nicola dell'Alto",
+      "San Nicola la Strada",
+      "San Nicola Manfredi",
+      "San Nicolò d'Arcidano",
+      "San Nicolò di Comelico",
+      "San Nicolò Gerrei",
+      "Valle San Nicolao"
+     ]
+    },
+    {
+     "name": "San Paolo",
+     "comuni": [
+      "Azzano San Paolo",
+      "Civitella San Paolo",
+      "Loiri Porto San Paolo",
+      "San Paolo",
+      "San Paolo Albanese",
+      "San Paolo Bel Sito",
+      "San Paolo d'Argon",
+      "San Paolo di Civitate",
+      "San Paolo di Jesi",
+      "San Paolo Solbrito"
+     ]
+    },
+    {
+     "name": "San Pietro",
+     "comuni": [
+      "Baratili San Pietro",
+      "Berzano di San Pietro",
+      "Castel San Pietro Romano",
+      "Castel San Pietro Terme",
+      "Diano San Pietro",
+      "Monte San Pietro",
+      "Ono San Pietro",
+      "Ponte San Pietro",
+      "San Pietro a Maida",
+      "San Pietro al Natisone",
+      "San Pietro al Tanagro",
+      "San Pietro Apostolo",
+      "San Pietro Avellana",
+      "San Pietro Clarenza",
+      "San Pietro di Cadore",
+      "San Pietro di Caridà",
+      "San Pietro di Feletto",
+      "San Pietro di Morubio",
+      "San Pietro in Amantea",
+      "San Pietro in Cariano",
+      "San Pietro in Casale",
+      "San Pietro in Cerro",
+      "San Pietro in Gu",
+      "San Pietro in Guarano",
+      "San Pietro in Lama",
+      "San Pietro Infine",
+      "San Pietro Mosezzo",
+      "San Pietro Mussolino",
+      "San Pietro Val Lemina",
+      "San Pietro Vernotico",
+      "San Pietro Viminario",
+      "Settimo San Pietro",
+      "Villa San Pietro"
+     ]
+    },
+    {
+     "name": "San Polo",
+     "comuni": [
+      "San Polo d'Enza",
+      "San Polo dei Cavalieri",
+      "San Polo di Piave",
+      "San Polo Matese"
+     ]
+    },
+    {
+     "name": "San Salvatore",
+     "comuni": [
+      "Abbadia San Salvatore",
+      "Almenno San Salvatore",
+      "San Salvatore di Fitalia",
+      "San Salvatore Monferrato",
+      "San Salvatore Telesino"
+     ]
+    },
+    {
+     "name": "San Sebastiano",
+     "comuni": [
+      "San Sebastiano al Vesuvio",
+      "San Sebastiano Curone",
+      "San Sebastiano da Po"
+     ]
+    },
+    {
+     "name": "San Secondo",
+     "comuni": [
+      "San Secondo di Pinerolo",
+      "San Secondo Parmense",
+      "Villa San Secondo"
+     ]
+    },
+    {
+     "name": "San Severino",
+     "comuni": [
+      "Mercato San Severino",
+      "San Severino Lucano",
+      "San Severino Marche"
+     ]
+    },
+    {
+     "name": "San Vincenzo",
+     "comuni": [
+      "Castel San Vincenzo",
+      "San Vincenzo",
+      "San Vincenzo La Costa",
+      "San Vincenzo Valle Roveto"
+     ]
+    },
+    {
+     "name": "San Vito",
+     "comuni": [
+      "Bagnolo San Vito",
+      "Celle di San Vito",
+      "Monte San Vito",
+      "San Vito",
+      "San Vito al Tagliamento",
+      "San Vito al Torre",
+      "San Vito Chietino",
+      "San Vito dei Normanni",
+      "San Vito di Cadore",
+      "San Vito di Fagagna",
+      "San Vito di Leguzzano",
+      "San Vito Lo Capo",
+      "San Vito Romano",
+      "San Vito sullo Ionio"
+     ]
+    },
+    {
+     "name": "San Zenone",
+     "comuni": [
+      "San Zenone al Lambro",
+      "San Zenone al Po",
+      "San Zenone degli Ezzelini"
+     ]
+    },
+    {
+     "name": "Sant’Agata",
+     "comuni": [
+      "Sant'Agata Bolognese",
+      "Sant'Agata de' Goti",
+      "Sant'Agata del Bianco",
+      "Sant'Agata di Esaro",
+      "Sant'Agata di Militello",
+      "Sant'Agata di Puglia",
+      "Sant'Agata Feltria",
+      "Sant'Agata Fossili",
+      "Sant'Agata li Battiati",
+      "Sant'Agata sul Santerno",
+      "Tovo di Sant'Agata"
+     ]
+    },
+    {
+     "name": "Sant’Alessio",
+     "comuni": [
+      "Sant'Alessio con Vialone",
+      "Sant'Alessio in Aspromonte",
+      "Sant'Alessio Siculo"
+     ]
+    },
+    {
+     "name": "Sant’Ambrogio",
+     "comuni": [
+      "Sant'Ambrogio di Torino",
+      "Sant'Ambrogio di Valpolicella",
+      "Sant'Ambrogio sul Garigliano"
+     ]
+    },
+    {
+     "name": "Sant’Andrea",
+     "comuni": [
+      "Castronuovo di Sant'Andrea",
+      "Cazzano Sant'Andrea",
+      "Mazzarrà Sant'Andrea",
+      "Penna Sant'Andrea",
+      "Sant'Andrea Apostolo dello Ionio",
+      "Sant'Andrea del Garigliano",
+      "Sant'Andrea di Conza",
+      "Sant'Andrea Frius"
+     ]
+    },
+    {
+     "name": "Sant’Angelo",
+     "comuni": [
+      "Castel Sant'Angelo",
+      "Città Sant'Angelo",
+      "Monte Sant'Angelo",
+      "Mosciano Sant'Angelo",
+      "Sant'Angelo a Cupolo",
+      "Sant'Angelo a Fasanella",
+      "Sant'Angelo a Scala",
+      "Sant'Angelo all'Esca",
+      "Sant'Angelo d'Alife",
+      "Sant'Angelo dei Lombardi",
+      "Sant'Angelo del Pesco",
+      "Sant'Angelo di Brolo",
+      "Sant'Angelo di Piove di Sacco",
+      "Sant'Angelo in Pontano",
+      "Sant'Angelo in Vado",
+      "Sant'Angelo Le Fratte",
+      "Sant'Angelo Limosano",
+      "Sant'Angelo Lodigiano",
+      "Sant'Angelo Lomellina",
+      "Sant'Angelo Muxaro",
+      "Sant'Angelo Romano",
+      "Villa Sant'Angelo"
+     ]
+    },
+    {
+     "name": "Sant’Antonio",
+     "comuni": [
+      "Aci Sant'Antonio",
+      "Isola Sant'Antonio",
+      "Rocchetta Sant'Antonio",
+      "Sant'Antonio Abate",
+      "Sant'Antonio di Gallura",
+      "Villa Sant'Antonio"
+     ]
+    },
+    {
+     "name": "Sant’Elena",
+     "comuni": [
+      "Quartu Sant'Elena",
+      "Sant'Elena",
+      "Sant'Elena Sannita"
+     ]
+    },
+    {
+     "name": "Sant’Elia",
+     "comuni": [
+      "Castel Sant'Elia",
+      "Sant'Elia a Pianisi",
+      "Sant'Elia Fiumerapido"
+     ]
+    },
+    {
+     "name": "Santa Caterina",
+     "comuni": [
+      "Santa Caterina Albanese",
+      "Santa Caterina d'Este",
+      "Santa Caterina dello Ionio",
+      "Santa Caterina Villarmosa"
+     ]
+    },
+    {
+     "name": "Santa Cristina",
+     "comuni": [
+      "Santa Cristina d'Aspromonte",
+      "Santa Cristina e Bissone",
+      "Santa Cristina Gela",
+      "Santa Cristina Valgardena/St. Christina in Gröden"
+     ]
+    },
+    {
+     "name": "Santa Croce",
+     "comuni": [
+      "Cervarese Santa Croce",
+      "Santa Croce Camerina",
+      "Santa Croce del Sannio",
+      "Santa Croce di Magliano",
+      "Santa Croce sull'Arno"
+     ]
+    },
+    {
+     "name": "Santa Lucia",
+     "comuni": [
+      "Colle Santa Lucia",
+      "Motta Santa Lucia",
+      "Santa Lucia del Mela",
+      "Santa Lucia di Piave",
+      "Santa Lucia di Serino",
+      "Villa Santa Lucia",
+      "Villa Santa Lucia degli Abruzzi"
+     ]
+    },
+    {
+     "name": "Santa Margherita",
+     "comuni": [
+      "Santa Margherita di Belice",
+      "Santa Margherita di Staffora",
+      "Santa Margherita Ligure"
+     ]
+    },
+    {
+     "name": "Santa Maria",
+     "comuni": [
+      "Monte Santa Maria Tiberina",
+      "Rocca Santa Maria",
+      "Santa Maria a Monte",
+      "Santa Maria a Vico",
+      "Santa Maria Capua Vetere",
+      "Santa Maria Coghinas",
+      "Santa Maria del Cedro",
+      "Santa Maria del Molise",
+      "Santa Maria della Versa",
+      "Santa Maria di Licodia",
+      "Santa Maria di Sala",
+      "Santa Maria Hoè",
+      "Santa Maria Imbaro",
+      "Santa Maria la Carità",
+      "Santa Maria la Fossa",
+      "Santa Maria la Longa",
+      "Santa Maria Maggiore",
+      "Santa Maria Nuova",
+      "Torre di Santa Maria",
+      "Villa Santa Maria"
+     ]
+    },
+    {
+     "name": "Santo Stefano",
+     "comuni": [
+      "Oggiona con Santo Stefano",
+      "Pieve Santo Stefano",
+      "Rocca Santo Stefano",
+      "Santo Stefano al Mare",
+      "Santo Stefano Belbo",
+      "Santo Stefano d'Aveto",
+      "Santo Stefano del Sole",
+      "Santo Stefano di Cadore",
+      "Santo Stefano di Camastra",
+      "Santo Stefano di Magra",
+      "Santo Stefano di Rogliano",
+      "Santo Stefano di Sessanio",
+      "Santo Stefano in Aspromonte",
+      "Santo Stefano Lodigiano",
+      "Santo Stefano Quisquina",
+      "Santo Stefano Roero",
+      "Santo Stefano Ticino",
+      "Villa Santo Stefano"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "no",
+   "ic": "🔢",
+   "t": "Numeri e posizioni",
+   "info": "Comuni con un numero, una posizione o un’età nel nome: Sopra e Sotto, Maggiore, Nuovo e Vecchio…",
+   "gruppi": [
+    {
+     "name": "Buono",
+     "comuni": [
+      "Buonabitacolo",
+      "Buonalbergo",
+      "Buonconvento",
+      "Buonvicino",
+      "Casalbuono",
+      "Castelbuono",
+      "Montebuono",
+      "San Buono",
+      "San Martino Buon Albergo",
+      "Zelo Buon Persico"
+     ]
+    },
+    {
+     "name": "Inferiore",
+     "comuni": [
+      "Berzo Inferiore",
+      "Castelluccio Inferiore",
+      "Nocera Inferiore",
+      "Occhieppo Inferiore",
+      "Venegono Inferiore"
+     ]
+    },
+    {
+     "name": "Maggiore",
+     "comuni": [
+      "Aidomaggiore",
+      "Campolongo Maggiore",
+      "Campomaggiore",
+      "Cappella Maggiore",
+      "Casalmaggiore",
+      "Castel Maggiore",
+      "Castelluccio Valmaggiore",
+      "Cavallermaggiore",
+      "Cercemaggiore",
+      "Cerro Maggiore",
+      "Cesiomaggiore",
+      "Cinto Caomaggiore",
+      "Cortemaggiore",
+      "Fluminimaggiore",
+      "Frattamaggiore",
+      "Gorla Maggiore",
+      "Guamaggiore",
+      "Montecchio Maggiore",
+      "Montemaggiore Belsito",
+      "Pignataro Maggiore",
+      "Pojana Maggiore",
+      "Portomaggiore",
+      "Pozzomaggiore",
+      "Pramaggiore",
+      "Riomaggiore",
+      "Salsomaggiore Terme",
+      "San Lorenzo Maggiore",
+      "Santa Maria Maggiore",
+      "Siamaggiore",
+      "Spormaggiore",
+      "Torremaggiore",
+      "Tronzano Lago Maggiore"
+     ]
+    },
+    {
+     "name": "Nuovo e Nuova",
+     "comuni": [
+      "Bosco Chiesanuova",
+      "Camerata Nuova",
+      "Casalnuovo di Napoli",
+      "Casalnuovo Monterotaro",
+      "Castronuovo di Sant'Andrea",
+      "Catenanuova",
+      "Cavasso Nuovo",
+      "Chiesanuova",
+      "Comun Nuovo",
+      "Cortenuova",
+      "Delianuova",
+      "Fonte Nuova",
+      "Gabbioneta-Binanuova",
+      "Marsico Nuovo",
+      "Pontirolo Nuovo",
+      "San Chirico Nuovo",
+      "San Lorenzo Nuovo",
+      "Santa Maria Nuova",
+      "Terranuova Bracciolini",
+      "Torano Nuovo",
+      "Verolanuova",
+      "Villanuova sul Clisi"
+     ]
+    },
+    {
+     "name": "Primo",
+     "comuni": [
+      "Casorate Primo",
+      "Castano Primo",
+      "Masciago Primo"
+     ]
+    },
+    {
+     "name": "Quinto",
+     "comuni": [
+      "Quinto di Treviso",
+      "Quinto Vercellese",
+      "Quinto Vicentino"
+     ]
+    },
+    {
+     "name": "Sesto",
+     "comuni": [
+      "Sesto al Reghena",
+      "Sesto Calende",
+      "Sesto Campano",
+      "Sesto ed Uniti",
+      "Sesto Fiorentino",
+      "Sesto San Giovanni",
+      "Sesto/Sexten"
+     ]
+    },
+    {
+     "name": "Settimo",
+     "comuni": [
+      "Settimo Milanese",
+      "Settimo Rottaro",
+      "Settimo San Pietro",
+      "Settimo Torinese",
+      "Settimo Vittone"
+     ]
+    },
+    {
+     "name": "Sopra",
+     "comuni": [
+      "Bagnoli di Sopra",
+      "Boffalora sopra Ticino",
+      "Bonate Sopra",
+      "Brembate di Sopra",
+      "Cadelbosco di Sopra",
+      "Casaletto di Sopra",
+      "Castelletto sopra Ticino",
+      "Cenate Sopra",
+      "Forni di Sopra",
+      "Osio Sopra",
+      "Quarna Sopra",
+      "Telve di Sopra",
+      "Tramonti di Sopra"
+     ]
+    },
+    {
+     "name": "Sotto",
+     "comuni": [
+      "Bonate Sotto",
+      "Castelfranco di Sotto",
+      "Castelnovo di Sotto",
+      "Cenate Sotto",
+      "Forni di Sotto",
+      "Mezzane di Sotto",
+      "Osio Sotto",
+      "Quarna Sotto",
+      "Sotto il Monte Giovanni XXIII",
+      "Tramonti di Sotto",
+      "Vagli Sotto"
+     ]
+    },
+    {
+     "name": "Superiore",
+     "comuni": [
+      "Albisola Superiore",
+      "Bleggio Superiore",
+      "Castelluccio Superiore",
+      "Comelico Superiore",
+      "Nocera Superiore",
+      "Occhieppo Superiore",
+      "Venegono Superiore"
+     ]
+    },
+    {
+     "name": "Terzo",
+     "comuni": [
+      "Borgo di Terzo",
+      "Terzo",
+      "Terzo d'Aquileia"
+     ]
+    },
+    {
+     "name": "Vecchio e Vecchia",
+     "comuni": [
+      "Casalvecchio di Puglia",
+      "Casalvecchio Siculo",
+      "Castelvecchio Calvisio",
+      "Castelvecchio di Rocca Barbena",
+      "Castelvecchio Subequo",
+      "Chiusavecchia",
+      "Civitavecchia",
+      "Collevecchio",
+      "Cornovecchio",
+      "Lodi Vecchio",
+      "Montevecchia",
+      "Orzivecchi",
+      "Pratovecchio Stia",
+      "Terravecchia",
+      "Torrevecchia Pia",
+      "Torrevecchia Teatina",
+      "Vecchiano",
+      "Verolavecchia"
+     ]
+    },
+    {
+     "name": "Vetere",
+     "comuni": [
+      "Cuccaro Vetere",
+      "Magliano Vetere",
+      "Ostra Vetere",
+      "Santa Maria Capua Vetere"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "nz",
+   "ic": "🗺️",
+   "t": "Zone e regioni",
+   "info": "Comuni con una regione, una provincia o una zona nel nome: Monferrato, Cadore, Brianza, Sannio…",
+   "gruppi": [
+    {
+     "name": "Abruzzo o Abruzzi",
+     "comuni": [
+      "Anversa degli Abruzzi",
+      "Roseto degli Abruzzi",
+      "San Valentino in Abruzzo Citeriore",
+      "Schiavi di Abruzzo",
+      "Tione degli Abruzzi",
+      "Villa Santa Lucia degli Abruzzi"
+     ]
+    },
+    {
+     "name": "Aspromonte",
+     "comuni": [
+      "Sant'Alessio in Aspromonte",
+      "Sant'Eufemia d'Aspromonte",
+      "Santa Cristina d'Aspromonte",
+      "Santo Stefano in Aspromonte"
+     ]
+    },
+    {
+     "name": "Bologna o Bolognese",
+     "comuni": [
+      "Bologna",
+      "Castel Bolognese",
+      "Castel Guelfo di Bologna",
+      "Sala Bolognese",
+      "Sant'Agata Bolognese"
+     ]
+    },
+    {
+     "name": "Bormida",
+     "comuni": [
+      "Bormida",
+      "Castellazzo Bormida",
+      "Castelnuovo Bormida",
+      "Monastero Bormida",
+      "Montaldo Bormida",
+      "Orsara Bormida",
+      "Rivalta Bormida",
+      "Torre Bormida"
+     ]
+    },
+    {
+     "name": "Brianza",
+     "comuni": [
+      "Agrate Brianza",
+      "Alzate Brianza",
+      "Annone di Brianza",
+      "Besana in Brianza",
+      "Carate Brianza",
+      "Cassago Brianza",
+      "Castello di Brianza",
+      "Cavenago di Brianza",
+      "Cesana Brianza",
+      "Colle Brianza",
+      "La Valletta Brianza",
+      "Monticello Brianza",
+      "Verano Brianza"
+     ]
+    },
+    {
+     "name": "Cadore",
+     "comuni": [
+      "Auronzo di Cadore",
+      "Borca di Cadore",
+      "Calalzo di Cadore",
+      "Cibiana di Cadore",
+      "Danta di Cadore",
+      "Domegge di Cadore",
+      "Lorenzago di Cadore",
+      "Lozzo di Cadore",
+      "Ospitale di Cadore",
+      "Perarolo di Cadore",
+      "Pieve di Cadore",
+      "San Pietro di Cadore",
+      "San Vito di Cadore",
+      "Santo Stefano di Cadore",
+      "Selva di Cadore",
+      "Valle di Cadore",
+      "Vigo di Cadore",
+      "Vodo Cadore",
+      "Zoppè di Cadore"
+     ]
+    },
+    {
+     "name": "Calabria o Calabro",
+     "comuni": [
+      "Aiello Calabro",
+      "Belmonte Calabro",
+      "Campo Calabro",
+      "Cerchiara di Calabria",
+      "Monterosso Calabro",
+      "Morano Calabro",
+      "Paterno Calabro",
+      "Reggio di Calabria",
+      "San Costantino Calabro",
+      "Soriano Calabro"
+     ]
+    },
+    {
+     "name": "Campania",
+     "comuni": [
+      "Conca della Campania",
+      "Conza della Campania",
+      "Giugliano in Campania",
+      "Macerata Campania",
+      "Palma Campania"
+     ]
+    },
+    {
+     "name": "Cilento",
+     "comuni": [
+      "Castelnuovo Cilento",
+      "Laureana Cilento",
+      "Monteforte Cilento",
+      "Ogliastro Cilento",
+      "Prignano Cilento",
+      "San Mauro Cilento",
+      "Sessa Cilento",
+      "Stella Cilento"
+     ]
+    },
+    {
+     "name": "Comasco",
+     "comuni": [
+      "Limido Comasco",
+      "Olgiate Comasco",
+      "Senna Comasco"
+     ]
+    },
+    {
+     "name": "Emilia",
+     "comuni": [
+      "Anzola dell'Emilia",
+      "Campagnola Emilia",
+      "Castelfranco Emilia",
+      "Finale Emilia",
+      "Granarolo dell'Emilia",
+      "Montecchio Emilia",
+      "Ozzano dell'Emilia",
+      "Reggio nell'Emilia"
+     ]
+    },
+    {
+     "name": "Friuli",
+     "comuni": [
+      "Aiello del Friuli",
+      "Capriva del Friuli",
+      "Castelnovo del Friuli",
+      "Cervignano del Friuli",
+      "Cividale del Friuli",
+      "Forgaria nel Friuli",
+      "Gemona del Friuli",
+      "Mariano del Friuli",
+      "Pozzuolo del Friuli",
+      "San Daniele del Friuli"
+     ]
+    },
+    {
+     "name": "Garfagnana",
+     "comuni": [
+      "Castelnuovo di Garfagnana",
+      "Castiglione di Garfagnana",
+      "San Romano in Garfagnana"
+     ]
+    },
+    {
+     "name": "Grappa",
+     "comuni": [
+      "Bassano del Grappa",
+      "Borso del Grappa",
+      "Pieve del Grappa",
+      "Pove del Grappa",
+      "Seren del Grappa"
+     ]
+    },
+    {
+     "name": "Irpino",
+     "comuni": [
+      "Ariano Irpino",
+      "Bagnoli Irpino",
+      "Cassano Irpino",
+      "Melito Irpino",
+      "Montecalvo Irpino",
+      "Monteforte Irpino",
+      "Petruro Irpino",
+      "Savignano Irpino"
+     ]
+    },
+    {
+     "name": "Isonzo",
+     "comuni": [
+      "Farra d'Isonzo",
+      "Gradisca d'Isonzo",
+      "Romans d'Isonzo",
+      "San Canzian d'Isonzo",
+      "San Pier d'Isonzo",
+      "Savogna d'Isonzo-Sovodnje ob Soči"
+     ]
+    },
+    {
+     "name": "Ligure",
+     "comuni": [
+      "Albera Ligure",
+      "Cabella Ligure",
+      "Calice Ligure",
+      "Campo Ligure",
+      "Cantalupo Ligure",
+      "Carrega Ligure",
+      "Casarza Ligure",
+      "Celle Ligure",
+      "Coreglia Ligure",
+      "Finale Ligure",
+      "Mongiardino Ligure",
+      "Novi Ligure",
+      "Parodi Ligure",
+      "Pietra Ligure",
+      "Pieve Ligure",
+      "Riva Ligure",
+      "Roccaforte Ligure",
+      "Rocchetta Ligure",
+      "Santa Margherita Ligure",
+      "Vado Ligure",
+      "Varese Ligure",
+      "Vezzano Ligure"
+     ]
+    },
+    {
+     "name": "Lodigiano",
+     "comuni": [
+      "Borghetto Lodigiano",
+      "Casaletto Lodigiano",
+      "Ospedaletto Lodigiano",
+      "Ossago Lodigiano",
+      "Sant'Angelo Lodigiano",
+      "Santo Stefano Lodigiano",
+      "Turano Lodigiano"
+     ]
+    },
+    {
+     "name": "Lombardo e Lombardi",
+     "comuni": [
+      "Alzano Lombardo",
+      "Bellinzago Lombardo",
+      "Cernusco Lombardone",
+      "Galliate Lombardo",
+      "Guardia Lombardi",
+      "Lombardore",
+      "Martirano Lombardo",
+      "Massa Lombarda",
+      "Mezzolombardo",
+      "Montanaso Lombardo",
+      "Romano di Lombardia",
+      "Sant'Angelo dei Lombardi",
+      "Somma Lombardo",
+      "Stagno Lombardo",
+      "Torella dei Lombardi"
+     ]
+    },
+    {
+     "name": "Lucania o Lucano",
+     "comuni": [
+      "Albano di Lucania",
+      "Genzano di Lucania",
+      "Muro Lucano",
+      "Oliveto Lucano",
+      "Oppido Lucano",
+      "San Giorgio Lucano",
+      "San Severino Lucano",
+      "Satriano di Lucania",
+      "Savoia di Lucania",
+      "Vallo della Lucania"
+     ]
+    },
+    {
+     "name": "Marsi",
+     "comuni": [
+      "Gioia dei Marsi",
+      "Lecce nei Marsi",
+      "Luco dei Marsi",
+      "Magliano de' Marsi",
+      "Ortona dei Marsi",
+      "San Benedetto dei Marsi"
+     ]
+    },
+    {
+     "name": "Matese",
+     "comuni": [
+      "Castello del Matese",
+      "Gallo Matese",
+      "Piedimonte Matese",
+      "San Gregorio Matese",
+      "San Polo Matese"
+     ]
+    },
+    {
+     "name": "Milanese",
+     "comuni": [
+      "Garbagnate Milanese",
+      "Nova Milanese",
+      "Novate Milanese",
+      "Pogliano Milanese",
+      "Pregnana Milanese",
+      "San Donato Milanese",
+      "San Giuliano Milanese",
+      "Settimo Milanese"
+     ]
+    },
+    {
+     "name": "Molise",
+     "comuni": [
+      "Molise",
+      "Pettoranello del Molise",
+      "San Felice del Molise",
+      "Santa Maria del Molise",
+      "Sessano del Molise"
+     ]
+    },
+    {
+     "name": "Monferrato",
+     "comuni": [
+      "Altavilla Monferrato",
+      "Belforte Monferrato",
+      "Calliano Monferrato",
+      "Camagna Monferrato",
+      "Casale Monferrato",
+      "Casorzo Monferrato",
+      "Castagnole Monferrato",
+      "Castelletto Monferrato",
+      "Cerrina Monferrato",
+      "Frassinello Monferrato",
+      "Fubine Monferrato",
+      "Grana Monferrato",
+      "Lu e Cuccaro Monferrato",
+      "Mirabello Monferrato",
+      "Mombello Monferrato",
+      "Montemagno Monferrato",
+      "Montiglio Monferrato",
+      "Murisengo Monferrato",
+      "Nizza Monferrato",
+      "Ozzano Monferrato",
+      "Pomaro Monferrato",
+      "Ponzano Monferrato",
+      "Rosignano Monferrato",
+      "Sala Monferrato",
+      "San Giorgio Monferrato",
+      "San Salvatore Monferrato",
+      "Spigno Monferrato",
+      "Tagliolo Monferrato",
+      "Vignale Monferrato",
+      "Villanova Monferrato"
+     ]
+    },
+    {
+     "name": "Napoli",
+     "comuni": [
+      "Casalnuovo di Napoli",
+      "Casola di Napoli",
+      "Marano di Napoli",
+      "Melito di Napoli",
+      "Mugnano di Napoli",
+      "Napoli"
+     ]
+    },
+    {
+     "name": "Pavese",
+     "comuni": [
+      "Badia Pavese",
+      "Canneto Pavese",
+      "Montalto Pavese",
+      "Monticelli Pavese",
+      "Robecco Pavese"
+     ]
+    },
+    {
+     "name": "Piacentino",
+     "comuni": [
+      "Carpaneto Piacentino",
+      "Castelvetro Piacentino",
+      "San Giorgio Piacentino",
+      "Ziano Piacentino"
+     ]
+    },
+    {
+     "name": "Piemonte e Piemontese",
+     "comuni": [
+      "Bagnolo Piemonte",
+      "Caramagna Piemonte",
+      "Castagnole Piemonte",
+      "Guardia Piemontese",
+      "Limone Piemonte",
+      "San Mango Piemonte",
+      "Torrazza Piemonte",
+      "Villafranca Piemonte",
+      "Virle Piemonte"
+     ]
+    },
+    {
+     "name": "Polesine",
+     "comuni": [
+      "Ariano nel Polesine",
+      "Arquà Polesine",
+      "Badia Polesine",
+      "Frassinelle Polesine",
+      "Fratta Polesine",
+      "Polesine Zibello",
+      "Pontecchio Polesine"
+     ]
+    },
+    {
+     "name": "Romagna",
+     "comuni": [
+      "Bagnara di Romagna",
+      "Bagno di Romagna",
+      "Civitella di Romagna",
+      "Morciano di Romagna",
+      "Santarcangelo di Romagna"
+     ]
+    },
+    {
+     "name": "Sabina e Sabino",
+     "comuni": [
+      "Belmonte in Sabina",
+      "Cantalupo in Sabina",
+      "Collalto Sabino",
+      "Fara in Sabina",
+      "Frasso Sabino",
+      "Longone Sabino",
+      "Magliano Sabina",
+      "Monte San Giovanni in Sabina",
+      "Monteleone Sabino",
+      "Montenero Sabino",
+      "Montopoli di Sabina",
+      "Paganico Sabino",
+      "Palombara Sabina",
+      "Pozzaglia Sabina",
+      "Torri in Sabina",
+      "Torricella in Sabina",
+      "Varco Sabino"
+     ]
+    },
+    {
+     "name": "Sannio o Sannita",
+     "comuni": [
+      "Belmonte del Sannio",
+      "Canosa Sannita",
+      "Cantalupo nel Sannio",
+      "Cerreto Sannita",
+      "Civitanova del Sannio",
+      "Colle Sannita",
+      "Forlì del Sannio",
+      "Montefalcone nel Sannio",
+      "Morrone del Sannio",
+      "Pesco Sannita",
+      "Poggio Sannita",
+      "Prata Sannita",
+      "San Giorgio del Sannio",
+      "San Giuliano del Sannio",
+      "San Leucio del Sannio",
+      "San Martino Sannita",
+      "Sant'Elena Sannita",
+      "Santa Croce del Sannio",
+      "Torella del Sannio"
+     ]
+    },
+    {
+     "name": "Torino e Torinese",
+     "comuni": [
+      "Baldissero Torinese",
+      "Borgaro Torinese",
+      "Caselle Torinese",
+      "Castiglione Torinese",
+      "Cesana Torinese",
+      "Coassolo Torinese",
+      "Gassino Torinese",
+      "Lanzo Torinese",
+      "Mombello di Torino",
+      "Moncucco Torinese",
+      "Montaldo Torinese",
+      "Moriondo Torinese",
+      "Pecetto Torinese",
+      "Pino Torinese",
+      "Piobesi Torinese",
+      "Rivalta di Torino",
+      "San Mauro Torinese",
+      "Sant'Ambrogio di Torino",
+      "Settimo Torinese",
+      "Torino",
+      "Torino di Sangro",
+      "Vallo Torinese"
+     ]
+    },
+    {
+     "name": "Tronto",
+     "comuni": [
+      "Appignano del Tronto",
+      "Arquata del Tronto",
+      "Civitella del Tronto",
+      "Colli del Tronto",
+      "Monsampolo del Tronto",
+      "San Benedetto del Tronto"
+     ]
+    },
+    {
+     "name": "Veneto",
+     "comuni": [
+      "Annone Veneto",
+      "Asigliano Veneto",
+      "Borgo Veneto",
+      "Castelfranco Veneto",
+      "Fiume Veneto",
+      "Mogliano Veneto",
+      "Ponzano Veneto",
+      "Rossano Veneto",
+      "Teglio Veneto",
+      "Vittorio Veneto"
+     ]
+    },
+    {
+     "name": "Vercellese",
+     "comuni": [
+      "Albano Vercellese",
+      "Asigliano Vercellese",
+      "Palazzolo Vercellese",
+      "Quinto Vercellese",
+      "Sali Vercellese",
+      "San Germano Vercellese",
+      "San Giacomo Vercellese",
+      "Tronzano Vercellese"
+     ]
+    },
+    {
+     "name": "Vicentino",
+     "comuni": [
+      "Bolzano Vicentino",
+      "Camisano Vicentino",
+      "Cornedo Vicentino",
+      "Fara Vicentino",
+      "Marano Vicentino",
+      "Montebello Vicentino",
+      "Montorso Vicentino",
+      "Nogarole Vicentino",
+      "Quinto Vicentino"
+     ]
+    }
+   ]
+  },
+  {
+   "k": "nv",
+   "ic": "🔁",
+   "t": "Parole ricorrenti",
+   "info": "Comuni con la stessa parola nel nome: Torre, Pieve, Castelnuovo, Villanova, Terme…",
+   "gruppi": [
+    {
+     "name": "Abate",
+     "comuni": [
+      "Castellabate",
+      "Fragneto l'Abate",
+      "Sant'Antonio Abate",
+      "Villabate"
+     ]
+    },
+    {
+     "name": "Acqua",
+     "comuni": [
+      "Acquafondata",
+      "Acquaformosa",
+      "Acquafredda",
+      "Acqualagna",
+      "Acquanegra Cremonese",
+      "Acquanegra sul Chiese",
+      "Acquapendente",
+      "Acquappesa",
+      "Acquaro",
+      "Acquasanta Terme",
+      "Acquasparta",
+      "Acquaviva Collecroce",
+      "Acquaviva d'Isernia",
+      "Acquaviva delle Fonti",
+      "Acquaviva Picena",
+      "Acquaviva Platani",
+      "Bevilacqua",
+      "Castello dell'Acqua",
+      "Dolceacqua",
+      "Introdacqua",
+      "Presicce-Acquarica"
+     ]
+    },
+    {
+     "name": "Agogna",
+     "comuni": [
+      "Castello d'Agogna",
+      "Cavaglio d'Agogna",
+      "Fontaneto d'Agogna",
+      "Vaprio d'Agogna"
+     ]
+    },
+    {
+     "name": "Aiello",
+     "comuni": [
+      "Aiello Calabro",
+      "Aiello del Friuli",
+      "Aiello del Sabato",
+      "Serra d'Aiello"
+     ]
+    },
+    {
+     "name": "Albanese o Albanesi",
+     "comuni": [
+      "Falconara Albanese",
+      "Piana degli Albanesi",
+      "San Cosmo Albanese",
+      "San Costantino Albanese",
+      "San Giorgio Albanese",
+      "San Paolo Albanese",
+      "Santa Caterina Albanese",
+      "Spezzano Albanese",
+      "Vaccarizzo Albanese"
+     ]
+    },
+    {
+     "name": "Altavilla",
+     "comuni": [
+      "Altavilla Irpina",
+      "Altavilla Milicia",
+      "Altavilla Monferrato",
+      "Altavilla Silentina",
+      "Altavilla Vicentina"
+     ]
+    },
+    {
+     "name": "Badia e Abbadia",
+     "comuni": [
+      "Abbadia Cerreto",
+      "Abbadia Lariana",
+      "Abbadia San Salvatore",
+      "Badia Calavena",
+      "Badia Pavese",
+      "Badia Polesine",
+      "Badia Tedalda",
+      "Badia/Abtei",
+      "Corvara in Badia/Corvara",
+      "San Martino in Badia/St. Martin in Thurn"
+     ]
+    },
+    {
+     "name": "Bagnolo o Bagnoli",
+     "comuni": [
+      "Bagnoli del Trigno",
+      "Bagnoli di Sopra",
+      "Bagnoli Irpino",
+      "Bagnolo Cremasco",
+      "Bagnolo del Salento",
+      "Bagnolo di Po",
+      "Bagnolo in Piano",
+      "Bagnolo Mella",
+      "Bagnolo Piemonte",
+      "Bagnolo San Vito"
+     ]
+    },
+    {
+     "name": "Battaglia",
+     "comuni": [
+      "Battaglia Terme",
+      "Montebello della Battaglia",
+      "Moriago della Battaglia",
+      "Nervesa della Battaglia",
+      "San Fermo della Battaglia",
+      "Sernaglia della Battaglia"
+     ]
+    },
+    {
+     "name": "Belmonte",
+     "comuni": [
+      "Belmonte Calabro",
+      "Belmonte Castello",
+      "Belmonte del Sannio",
+      "Belmonte in Sabina",
+      "Belmonte Mezzagno",
+      "Belmonte Piceno",
+      "San Colombano Belmonte"
+     ]
+    },
+    {
+     "name": "Campiglia",
+     "comuni": [
+      "Campiglia Cervo",
+      "Campiglia dei Berici",
+      "Campiglia Marittima"
+     ]
+    },
+    {
+     "name": "Cappella",
+     "comuni": [
+      "Cappella Cantone",
+      "Cappella de' Picenardi",
+      "Cappella Maggiore"
+     ]
+    },
+    {
+     "name": "Carbonara",
+     "comuni": [
+      "Carbonara al Ticino",
+      "Carbonara di Nola",
+      "Carbonara Scrivia"
+     ]
+    },
+    {
+     "name": "Casale",
+     "comuni": [
+      "Casale Corte Cerro",
+      "Casale Cremasco-Vidolasco",
+      "Casale di Scodosia",
+      "Casale Litta",
+      "Casale Marittimo",
+      "Casale Monferrato",
+      "Casale sul Sile",
+      "Conca Casale",
+      "San Pietro in Casale"
+     ]
+    },
+    {
+     "name": "Casaletto",
+     "comuni": [
+      "Casaletto Ceredano",
+      "Casaletto di Sopra",
+      "Casaletto Lodigiano",
+      "Casaletto Spartano",
+      "Casaletto Vaprio"
+     ]
+    },
+    {
+     "name": "Cassano",
+     "comuni": [
+      "Albese con Cassano",
+      "Cassano all'Ionio",
+      "Cassano d'Adda",
+      "Cassano delle Murge",
+      "Cassano Irpino",
+      "Cassano Magnago",
+      "Cassano Spinola",
+      "Cassano Valcuvia"
+     ]
+    },
+    {
+     "name": "Castagnole",
+     "comuni": [
+      "Castagnole delle Lanze",
+      "Castagnole Monferrato",
+      "Castagnole Piemonte"
+     ]
+    },
+    {
+     "name": "Castelnuovo e Castelnovo",
+     "comuni": [
+      "Castelnovo Bariano",
+      "Castelnovo del Friuli",
+      "Castelnovo di Sotto",
+      "Castelnovo ne' Monti",
+      "Castelnuovo",
+      "Castelnuovo Belbo",
+      "Castelnuovo Berardenga",
+      "Castelnuovo Bocca d'Adda",
+      "Castelnuovo Bormida",
+      "Castelnuovo Bozzente",
+      "Castelnuovo Calcea",
+      "Castelnuovo Cilento",
+      "Castelnuovo del Garda",
+      "Castelnuovo della Daunia",
+      "Castelnuovo di Ceva",
+      "Castelnuovo di Conza",
+      "Castelnuovo di Farfa",
+      "Castelnuovo di Garfagnana",
+      "Castelnuovo di Porto",
+      "Castelnuovo di Val di Cecina",
+      "Castelnuovo Don Bosco",
+      "Castelnuovo Magra",
+      "Castelnuovo Nigra",
+      "Castelnuovo Parano",
+      "Castelnuovo Rangone",
+      "Castelnuovo Scrivia",
+      "Colleretto Castelnuovo"
+     ]
+    },
+    {
+     "name": "Castiglione o Castiglion",
+     "comuni": [
+      "Calasca-Castiglione",
+      "Castiglion Fibocchi",
+      "Castiglion Fiorentino",
+      "Castiglione a Casauria",
+      "Castiglione Chiavarese",
+      "Castiglione Cosentino",
+      "Castiglione d'Adda",
+      "Castiglione d'Orcia",
+      "Castiglione dei Pepoli",
+      "Castiglione del Genovesi",
+      "Castiglione del Lago",
+      "Castiglione della Pescaia",
+      "Castiglione delle Stiviere",
+      "Castiglione di Garfagnana",
+      "Castiglione di Sicilia",
+      "Castiglione Falletto",
+      "Castiglione in Teverina",
+      "Castiglione Messer Marino",
+      "Castiglione Messer Raimondo",
+      "Castiglione Olona",
+      "Castiglione Tinella",
+      "Castiglione Torinese"
+     ]
+    },
+    {
+     "name": "Cavour",
+     "comuni": [
+      "Cavour",
+      "Grinzane Cavour",
+      "Sogliano Cavour"
+     ]
+    },
+    {
+     "name": "Celle",
+     "comuni": [
+      "Celle di Bulgheria",
+      "Celle di Macra",
+      "Celle di San Vito",
+      "Celle Enomondo",
+      "Celle Ligure"
+     ]
+    },
+    {
+     "name": "Cerreto",
+     "comuni": [
+      "Abbadia Cerreto",
+      "Cerreto d'Asti",
+      "Cerreto d'Esi",
+      "Cerreto di Spoleto",
+      "Cerreto Grue",
+      "Cerreto Guidi",
+      "Cerreto Laziale",
+      "Cerreto Sannita",
+      "Quaregna Cerreto"
+     ]
+    },
+    {
+     "name": "Cerro",
+     "comuni": [
+      "Casale Corte Cerro",
+      "Cerro al Lambro",
+      "Cerro al Volturno",
+      "Cerro Maggiore",
+      "Cerro Tanaro",
+      "Cerro Veronese",
+      "San Pietro in Cerro"
+     ]
+    },
+    {
+     "name": "Chiusa",
+     "comuni": [
+      "Chiusa di Pesio",
+      "Chiusa di San Michele",
+      "Chiusa Sclafani",
+      "Chiusa/Klausen"
+     ]
+    },
+    {
+     "name": "Conca",
+     "comuni": [
+      "Conca Casale",
+      "Conca dei Marini",
+      "Conca della Campania",
+      "Mercatino Conca",
+      "Montefiore Conca"
+     ]
+    },
+    {
+     "name": "Costa",
+     "comuni": [
+      "Costa de' Nobili",
+      "Costa di Mezzate",
+      "Costa di Rovigo",
+      "Costa Masnaga",
+      "Costa Serina",
+      "Costa Valle Imagna",
+      "Costa Vescovato",
+      "Costa Volpino",
+      "San Vincenzo La Costa"
+     ]
+    },
+    {
+     "name": "Fiorito e Fiorita",
+     "comuni": [
+      "Campofiorito",
+      "Poggiofiorito",
+      "Roccafiorita",
+      "Vallefiorita"
+     ]
+    },
+    {
+     "name": "Fontana",
+     "comuni": [
+      "Fontana Liri",
+      "Francavilla Fontana",
+      "Serrara Fontana"
+     ]
+    },
+    {
+     "name": "Francavilla",
+     "comuni": [
+      "Francavilla al Mare",
+      "Francavilla Angitola",
+      "Francavilla Bisio",
+      "Francavilla d'Ete",
+      "Francavilla di Sicilia",
+      "Francavilla Fontana",
+      "Francavilla in Sinni",
+      "Francavilla Marittima"
+     ]
+    },
+    {
+     "name": "Gravina",
+     "comuni": [
+      "Gravina di Catania",
+      "Gravina in Puglia",
+      "Roggiano Gravina"
+     ]
+    },
+    {
+     "name": "Isola",
+     "comuni": [
+      "Capraia Isola",
+      "Chignolo d'Isola",
+      "Isola d'Asti",
+      "Isola del Cantone",
+      "Isola del Giglio",
+      "Isola del Gran Sasso d'Italia",
+      "Isola del Liri",
+      "Isola del Piano",
+      "Isola della Scala",
+      "Isola delle Femmine",
+      "Isola di Capo Rizzuto",
+      "Isola di Fondra",
+      "Isola Dovarese",
+      "Isola Rizza",
+      "Isola Sant'Antonio",
+      "Isola Vicentina",
+      "Monte Isola",
+      "Terno d'Isola",
+      "Torre d'Isola"
+     ]
+    },
+    {
+     "name": "Laino",
+     "comuni": [
+      "Laino",
+      "Laino Borgo",
+      "Laino Castello"
+     ]
+    },
+    {
+     "name": "Magliano",
+     "comuni": [
+      "Magliano Alfieri",
+      "Magliano Alpi",
+      "Magliano de' Marsi",
+      "Magliano di Tenna",
+      "Magliano in Toscana",
+      "Magliano Romano",
+      "Magliano Sabina",
+      "Magliano Vetere",
+      "Santa Croce di Magliano"
+     ]
+    },
+    {
+     "name": "Marano",
+     "comuni": [
+      "Marano di Napoli",
+      "Marano di Valpolicella",
+      "Marano Equo",
+      "Marano Lagunare",
+      "Marano Marchesato",
+      "Marano Principato",
+      "Marano sul Panaro",
+      "Marano Ticino",
+      "Marano Vicentino"
+     ]
+    },
+    {
+     "name": "Marina",
+     "comuni": [
+      "Albissola Marina",
+      "Bellaria-Igea Marina",
+      "Bova Marina",
+      "Cirò Marina",
+      "Deiva Marina",
+      "Diano Marina",
+      "Marciana Marina",
+      "Marina di Gioiosa Ionica",
+      "Santa Marina",
+      "Santa Marina Salina",
+      "Sellia Marina"
+     ]
+    },
+    {
+     "name": "Marittimo o Marittima",
+     "comuni": [
+      "Belvedere Marittimo",
+      "Campiglia Marittima",
+      "Casale Marittimo",
+      "Castellina Marittima",
+      "Cupra Marittima",
+      "Falconara Marittima",
+      "Francavilla Marittima",
+      "Massa Marittima",
+      "Monterotondo Marittimo",
+      "Monteverdi Marittimo",
+      "Rosignano Marittimo"
+     ]
+    },
+    {
+     "name": "Massa",
+     "comuni": [
+      "Massa",
+      "Massa d'Albe",
+      "Massa di Somma",
+      "Massa e Cozzile",
+      "Massa Fermana",
+      "Massa Lombarda",
+      "Massa Lubrense",
+      "Massa Marittima",
+      "Massa Martana"
+     ]
+    },
+    {
+     "name": "Melito",
+     "comuni": [
+      "Melito di Napoli",
+      "Melito di Porto Salvo",
+      "Melito Irpino"
+     ]
+    },
+    {
+     "name": "Mezzana",
+     "comuni": [
+      "Mezzana",
+      "Mezzana Bigli",
+      "Mezzana Mortigliengo",
+      "Mezzana Rabattone"
+     ]
+    },
+    {
+     "name": "Montecalvo",
+     "comuni": [
+      "Montecalvo in Foglia",
+      "Montecalvo Irpino",
+      "Montecalvo Versiggia"
+     ]
+    },
+    {
+     "name": "Montecchio o Montecchia",
+     "comuni": [
+      "Montecchia di Crosara",
+      "Montecchio",
+      "Montecchio Emilia",
+      "Montecchio Maggiore",
+      "Montecchio Precalcino"
+     ]
+    },
+    {
+     "name": "Montefalcone",
+     "comuni": [
+      "Montefalcone Appennino",
+      "Montefalcone di Val Fortore",
+      "Montefalcone nel Sannio"
+     ]
+    },
+    {
+     "name": "Monteleone",
+     "comuni": [
+      "Inverno e Monteleone",
+      "Monteleone d'Orvieto",
+      "Monteleone di Fermo",
+      "Monteleone di Puglia",
+      "Monteleone di Spoleto",
+      "Monteleone Rocca Doria",
+      "Monteleone Sabino",
+      "Villanova Monteleone"
+     ]
+    },
+    {
+     "name": "Monticello o Monticelli",
+     "comuni": [
+      "Granozzo con Monticello",
+      "Monticelli Brusati",
+      "Monticelli d'Ongina",
+      "Monticelli Pavese",
+      "Monticello Brianza",
+      "Monticello Conte Otto",
+      "Monticello d'Alba"
+     ]
+    },
+    {
+     "name": "Motta",
+     "comuni": [
+      "Motta Baluffi",
+      "Motta Camastra",
+      "Motta d'Affermo",
+      "Motta de' Conti",
+      "Motta di Livenza",
+      "Motta Montecorvino",
+      "Motta San Giovanni",
+      "Motta Sant'Anastasia",
+      "Motta Santa Lucia",
+      "Motta Visconti"
+     ]
+    },
+    {
+     "name": "Naviglio",
+     "comuni": [
+      "Cernusco sul Naviglio",
+      "Cumignano sul Naviglio",
+      "Robecco sul Naviglio",
+      "San Zeno Naviglio",
+      "Trezzano sul Naviglio"
+     ]
+    },
+    {
+     "name": "Nova",
+     "comuni": [
+      "Grumento Nova",
+      "Nova Levante/Welschnofen",
+      "Nova Milanese",
+      "Nova Ponente/Deutschnofen",
+      "Nova Siri",
+      "Orta Nova"
+     ]
+    },
+    {
+     "name": "Olgiate",
+     "comuni": [
+      "Olgiate Comasco",
+      "Olgiate Molgora",
+      "Olgiate Olona"
+     ]
+    },
+    {
+     "name": "Oliveto",
+     "comuni": [
+      "Oliveto Citra",
+      "Oliveto Lario",
+      "Oliveto Lucano",
+      "San Marzano Oliveto"
+     ]
+    },
+    {
+     "name": "Ospedaletto o Ospedaletti",
+     "comuni": [
+      "Ospedaletti",
+      "Ospedaletto",
+      "Ospedaletto d'Alpinolo",
+      "Ospedaletto Euganeo",
+      "Ospedaletto Lodigiano"
+     ]
+    },
+    {
+     "name": "Palazzo",
+     "comuni": [
+      "Palazzo Adriano",
+      "Palazzo Canavese",
+      "Palazzo Pignano",
+      "Palazzo San Gervasio"
+     ]
+    },
+    {
+     "name": "Palazzolo o Palazzuolo",
+     "comuni": [
+      "Palazzolo Acreide",
+      "Palazzolo dello Stella",
+      "Palazzolo sull'Oglio",
+      "Palazzolo Vercellese",
+      "Palazzuolo sul Senio"
+     ]
+    },
+    {
+     "name": "Pieve",
+     "comuni": [
+      "Città della Pieve",
+      "Gadesco-Pieve Delmona",
+      "Pieve a Nievole",
+      "Pieve Albignola",
+      "Pieve d'Olmi",
+      "Pieve del Cairo",
+      "Pieve del Grappa",
+      "Pieve di Bono-Prezzo",
+      "Pieve di Cadore",
+      "Pieve di Cento",
+      "Pieve di Soligo",
+      "Pieve di Teco",
+      "Pieve Emanuele",
+      "Pieve Fissiraga",
+      "Pieve Fosciana",
+      "Pieve Ligure",
+      "Pieve Porto Morone",
+      "Pieve San Giacomo",
+      "Pieve Santo Stefano",
+      "Pieve Tesino",
+      "Pieve Torina",
+      "Pieve Vergonte"
+     ]
+    },
+    {
+     "name": "Poggio",
+     "comuni": [
+      "Poggio a Caiano",
+      "Poggio Bustone",
+      "Poggio Catino",
+      "Poggio Imperiale",
+      "Poggio Mirteto",
+      "Poggio Moiano",
+      "Poggio Nativo",
+      "Poggio Picenze",
+      "Poggio Renatico",
+      "Poggio Rusco",
+      "Poggio San Lorenzo",
+      "Poggio San Marcello",
+      "Poggio San Vicino",
+      "Poggio Sannita",
+      "Poggio Torriana"
+     ]
+    },
+    {
+     "name": "Ponzano",
+     "comuni": [
+      "Ponzano di Fermo",
+      "Ponzano Monferrato",
+      "Ponzano Romano",
+      "Ponzano Veneto"
+     ]
+    },
+    {
+     "name": "Porto",
+     "comuni": [
+      "Castelnuovo di Porto",
+      "Loiri Porto San Paolo",
+      "Melito di Porto Salvo",
+      "Pieve Porto Morone",
+      "Porto Azzurro",
+      "Porto Ceresio",
+      "Porto Cesareo",
+      "Porto Empedocle",
+      "Porto Mantovano",
+      "Porto Recanati",
+      "Porto San Giorgio",
+      "Porto Sant'Elpidio",
+      "Porto Tolle",
+      "Porto Torres",
+      "Porto Valtravaglia",
+      "Porto Viro",
+      "San Rocco al Porto"
+     ]
+    },
+    {
+     "name": "Reale",
+     "comuni": [
+      "Acireale",
+      "Boscoreale",
+      "Camporeale",
+      "Castroreale",
+      "Ceresole Reale",
+      "Cittareale",
+      "Monreale",
+      "Montagnareale",
+      "Montereale",
+      "Montereale Valcellina",
+      "Poggioreale",
+      "San Gavino Monreale",
+      "Venaria Reale"
+     ]
+    },
+    {
+     "name": "Savignano",
+     "comuni": [
+      "Savignano Irpino",
+      "Savignano sul Panaro",
+      "Savignano sul Rubicone"
+     ]
+    },
+    {
+     "name": "Savoia",
+     "comuni": [
+      "Jolanda di Savoia",
+      "Margherita di Savoia",
+      "Savoia di Lucania",
+      "Verrua Savoia"
+     ]
+    },
+    {
+     "name": "Serravalle",
+     "comuni": [
+      "Serravalle a Po",
+      "Serravalle di Chienti",
+      "Serravalle Langhe",
+      "Serravalle Pistoiese",
+      "Serravalle Scrivia",
+      "Serravalle Sesia"
+     ]
+    },
+    {
+     "name": "Terme",
+     "comuni": [
+      "Abano Terme",
+      "Acquasanta Terme",
+      "Acqui Terme",
+      "Agliano Terme",
+      "Alì Terme",
+      "Alto Reno Terme",
+      "Angolo Terme",
+      "Arta Terme",
+      "Battaglia Terme",
+      "Caderzone Terme",
+      "Caramanico Terme",
+      "Casamicciola Terme",
+      "Casciana Terme Lari",
+      "Castel San Pietro Terme",
+      "Castrocaro Terme e Terra del Sole",
+      "Chianciano Terme",
+      "Comano Terme",
+      "Contursi Terme",
+      "Darfo Boario Terme",
+      "Galzignano Terme",
+      "Gambassi Terme",
+      "Garniga Terme",
+      "Gaverina Terme",
+      "Godiasco Salice Terme",
+      "Lamezia Terme",
+      "Levico Terme",
+      "Miradolo Terme",
+      "Monsummano Terme",
+      "Monte Grimano Terme",
+      "Montecatini-Terme",
+      "Montegrotto Terme",
+      "Popoli Terme",
+      "Rapolano Terme",
+      "Recoaro Terme",
+      "Riolo Terme",
+      "Rivanazzano Terme",
+      "Roncegno Terme",
+      "Salsomaggiore Terme",
+      "San Giuliano Terme",
+      "San Pellegrino Terme",
+      "Sant'Omobono Terme",
+      "Sant'Orsola Terme",
+      "Santa Cesarea Terme",
+      "Telese Terme",
+      "Terme Vigliatore",
+      "Vallio Terme"
+     ]
+    },
+    {
+     "name": "Teverina",
+     "comuni": [
+      "Bassano in Teverina",
+      "Castiglione in Teverina",
+      "Lugnano in Teverina",
+      "Penna in Teverina"
+     ]
+    },
+    {
+     "name": "Torre",
+     "comuni": [
+      "Albaretto della Torre",
+      "San Vito al Torre",
+      "Torre Annunziata",
+      "Torre Beretti e Castellaro",
+      "Torre Boldone",
+      "Torre Bormida",
+      "Torre Cajetani",
+      "Torre Canavese",
+      "Torre d'Arese",
+      "Torre d'Isola",
+      "Torre de' Busi",
+      "Torre de' Negri",
+      "Torre de' Passeri",
+      "Torre de' Picenardi",
+      "Torre de' Roveri",
+      "Torre del Greco",
+      "Torre di Mosto",
+      "Torre di Ruggiero",
+      "Torre di Santa Maria",
+      "Torre Le Nocelle",
+      "Torre Mondovì",
+      "Torre Orsaia",
+      "Torre Pallavicina",
+      "Torre Pellice",
+      "Torre San Giorgio",
+      "Torre San Patrizio",
+      "Torre Santa Susanna",
+      "Val della Torre"
+     ]
+    },
+    {
+     "name": "Torricella",
+     "comuni": [
+      "Torricella",
+      "Torricella del Pizzo",
+      "Torricella in Sabina",
+      "Torricella Peligna",
+      "Torricella Sicura",
+      "Torricella Verzate"
+     ]
+    },
+    {
+     "name": "Uniti",
+     "comuni": [
+      "Casalbuttano ed Uniti",
+      "Grandola ed Uniti",
+      "Gravedona ed Uniti",
+      "Grumello Cremonese ed Uniti",
+      "Pescarolo ed Uniti",
+      "Pozzaglio ed Uniti",
+      "Rivarolo del Re ed Uniti",
+      "San Genesio ed Uniti",
+      "Sesto ed Uniti"
+     ]
+    },
+    {
+     "name": "Villafranca",
+     "comuni": [
+      "Villafranca d'Asti",
+      "Villafranca di Verona",
+      "Villafranca in Lunigiana",
+      "Villafranca Padovana",
+      "Villafranca Piemonte",
+      "Villafranca Sicula",
+      "Villafranca Tirrena"
+     ]
+    },
+    {
+     "name": "Villanova",
+     "comuni": [
+      "Villanova Biellese",
+      "Villanova Canavese",
+      "Villanova d'Albenga",
+      "Villanova d'Ardenghi",
+      "Villanova d'Asti",
+      "Villanova del Battista",
+      "Villanova del Ghebbo",
+      "Villanova del Sillaro",
+      "Villanova di Camposampiero",
+      "Villanova Marchesana",
+      "Villanova Mondovì",
+      "Villanova Monferrato",
+      "Villanova Monteleone",
+      "Villanova Solaro",
+      "Villanova sull'Arda",
+      "Villanova Truschedu",
+      "Villanova Tulo"
+     ]
+    },
+    {
+     "name": "Visconti",
+     "comuni": [
+      "Gudo Visconti",
+      "Massino Visconti",
+      "Motta Visconti"
+     ]
+    }
+   ]
+  }
+ ]
+}
