@@ -25,6 +25,7 @@
     <input id="inp" type="text" placeholder="Scrivi il nome di un comune per iniziare…" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="stat"><span id="cnt">0</span> / <span id="tot">0</span><small>comuni</small></div>
     <div class="stat" id="time">0:00:00<small>tempo</small></div>
+    <button id="share" class="icon" aria-label="Condividi il quiz" title="Condividi il quiz"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 13.3l7.2 4.3M15.6 6.4l-7.2 4.3"/></g></svg></button>
     <div class="setwrap">
       <button id="settings" class="icon" aria-expanded="false" aria-controls="setbox" aria-label="Impostazioni" title="Impostazioni">⚙️</button>
       <div id="setbox" class="setbox" role="group" aria-label="Impostazioni" hidden>
@@ -32,6 +33,13 @@
         <div class="setrow"><span class="sl">Tema</span><div class="seg" id="themeSeg" role="group" aria-label="Tema"><button data-t="" aria-pressed="true">◐ Automatico</button><button data-t="light" aria-pressed="false">☀ Chiaro</button><button data-t="dark" aria-pressed="false">☾ Scuro</button></div></div>
         <div class="setrow sw"><span class="sl">Suoni dei traguardi</span><button id="snd" aria-pressed="false" aria-label="Suoni dei traguardi: spenti" title="Suoni dei traguardi: spenti">🔇 Spenti</button></div>
         <div class="setrow sw"><span class="sl">Laghi e fiumi</span><button id="water" aria-pressed="true" aria-label="Laghi e fiumi: visibili" title="Laghi e fiumi: visibili">💧 Visibili</button></div>
+        <div class="setrow"><span class="sl">Salvataggio</span><p class="sd sd0">Per continuare la partita su un altro browser o telefono: scarica il file o copia il codice, poi caricalo di là.</p>
+          <div class="savebtns"><button id="saveFile">⬇️ Scarica file</button><button id="saveCopy">📋 Copia codice</button><button id="loadOpen" aria-expanded="false" aria-controls="loadBox">⬆️ Carica</button></div>
+          <textarea id="saveOut" rows="3" readonly hidden aria-label="Codice della partita"></textarea>
+          <div id="loadBox" hidden><textarea id="loadCode" rows="3" placeholder="Incolla qui il codice…" spellcheck="false" autocomplete="off" aria-label="Codice da caricare"></textarea>
+            <label class="lfile">oppure <span>scegli il file</span><input type="file" id="loadFile" accept=".json,.txt,application/json,text/plain"></label>
+            <p class="sd" id="loadMsg" role="status"></p><button id="loadGo" class="primary" hidden>Sostituisci la partita</button></div>
+          <p class="sd" id="saveMsg" role="status"></p></div>
       </div>
     </div>
     <button class="primary" id="go">Inizia</button>

@@ -26,7 +26,8 @@ Technical documentation for the quiz. For players, see [README.md](README.md); f
   milestones at 1%, 10%, 25%, 50%, 75% and 100% of the population. Next to it, "punti rarità": small comuni are worth more (log scale); hover or click 💎 for a short explanation.
 - Small comuni: borghi/paesini/microcomuni achievements (under 1000/500/100 inhabitants), a "comune raro" toast under 100,
   and provincial treasures (the least populated comune of each province).
-- ⚙️ settings in the top bar: level, theme (automatic, light, dark), achievement sounds, lakes and rivers; each remembered in `localStorage` (`comuniQuizLevel`, `comuniQuizTheme`, `comuniQuizSound`, `comuniQuizWater`).
+- ⚙️ settings in the top bar: level, theme (automatic, light, dark), achievement sounds, lakes and rivers; each remembered in `localStorage` (`comuniQuizLevel`, `comuniQuizTheme`, `comuniQuizSound`, `comuniQuizWater`); a save as a file or a code to continue on another browser or phone (never uploaded).
+- Share button: the system share menu on phones, otherwise the link is copied.
 - Progress is saved in the browser (`localStorage`, key `comuniQuizV1`).
 
 ## Run locally

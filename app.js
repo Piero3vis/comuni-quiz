@@ -754,6 +754,64 @@ document.querySelectorAll('#levelSeg button').forEach(b => b.onclick = ()=>{
   showLevel(); hideInfo();
 });
 showLevel();
+// salvataggio (⚙️): la partita (comuniQuizV1 e comuniQuizQuartieri) diventa un file o un codice da caricare su un altro browser o telefono; nulla passa da un server.
+// Codice: "CQ1-" + base64url del JSON { h: impronta dei nomi di map.json (gli indici valgono solo per la stessa mappa), f: comuni trovati come bit, t, a, rb, tr, g, q: quartieri }
+const toB64 = bin => btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''), fromB64 = s => atob(s.replace(/-/g,'+').replace(/_/g,'/'));
+const MAPH = (() => { let h = 2166136261; const t = D.n.join('|'); for(let k=0;k<t.length;k++){ h ^= t.charCodeAt(k); h = Math.imul(h, 16777619) >>> 0; } return N.toString(36)+'.'+h.toString(36); })();
+function saveCode(){
+  tick(); save(); let s = {}, q = {};
+  try{ s = JSON.parse(localStorage.getItem('comuniQuizV1')||'{}')||{}; q = JSON.parse(localStorage.getItem('comuniQuizQuartieri')||'{}')||{}; }catch(e){}
+  const bits = new Uint8Array(Math.ceil(N/8)); (s.f||[]).forEach(i => bits[i>>3] |= 1<<(i&7));
+  let bin = ''; bits.forEach(b => bin += String.fromCharCode(b));
+  const o = { h: MAPH, f: toB64(bin), t: s.t||0 }; ['a','rb','tr','g'].forEach(k => { if(s[k]!==undefined) o[k] = s[k]; }); if(Object.keys(q).length) o.q = q;
+  return 'CQ1-' + toB64(unescape(encodeURIComponent(JSON.stringify(o))));
+}
+// codice o file di salvataggio -> { s, q } da scrivere in localStorage; un errore porta il messaggio per il giocatore
+function readCode(txt){
+  const bad = 'Il codice è incompleto o rovinato: copialo di nuovo per intero.';
+  txt = String(txt||'').trim(); if(txt[0]==='{'){ try{ txt = String(JSON.parse(txt).codice||''); }catch(e){ txt = ''; } }
+  const m = txt.replace(/\s+/g,'').match(/^CQ1-([A-Za-z0-9_-]+)$/); if(!m) throw new Error('Questo non sembra un salvataggio del quiz.');
+  let o, bin; try{ o = JSON.parse(decodeURIComponent(escape(fromB64(m[1])))); bin = fromB64(String(o.f)); }catch(e){ throw new Error(bad); }
+  if(o.h !== MAPH) throw new Error('Il salvataggio viene da un’altra versione della mappa dei comuni e non si può caricare.');
+  if(bin.length !== Math.ceil(N/8)) throw new Error(bad);
+  const f = []; for(let i=0;i<N;i++) if(bin.charCodeAt(i>>3)>>(i&7)&1) f.push(i);
+  const obj = v => v && typeof v==='object' && !Array.isArray(v);
+  const s = { f, t: Number.isFinite(o.t) && o.t>0 ? Math.floor(o.t) : 0, a: Array.isArray(o.a) ? o.a.filter(x=>typeof x==='string') : [] };
+  if(obj(o.rb)) s.rb = o.rb; if(obj(o.tr)) s.tr = o.tr; if(o.g===1) s.g = 1; // load() controlla record e tappe
+  const q = {}; if(obj(o.q)) QCITY.forEach(({c}) => { const v = o.q[c]; if(obj(v) && Array.isArray(v.f)) q[c] = { f: v.f.filter(x=>Number.isInteger(x)||typeof x==='string'), s: obj(v.s) ? Object.fromEntries(Object.entries(v.s).filter(e=>typeof e[1]==='string')) : {} }; });
+  return { s, q };
+}
+const copyText = async (txt, area) => { try{ await navigator.clipboard.writeText(txt); return true; }catch(e){} if(area){ area.hidden = false; area.value = txt; area.select(); try{ return document.execCommand('copy'); }catch(e){} } return false; };
+const saveMsg = t => { $('saveMsg').textContent = t; };
+$('saveFile').onclick = () => {
+  const code = saveCode(), day = new Date().toISOString().slice(0,10), a = document.createElement('a');
+  const body = JSON.stringify({ gioco: 'Quiz dei comuni d’Italia', sito: document.querySelector('link[rel=canonical]').href, salvato: day, comuni: foundCount, tempo: fmt(elapsed), codice: code }, null, 1);
+  a.href = URL.createObjectURL(new Blob([body], { type: 'application/json' })); a.download = 'comuni-quiz-'+day+'.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000); saveMsg('File scaricato: aprilo con «Carica» sull’altro browser o telefono.');
+};
+$('saveCopy').onclick = async () => { const ok = await copyText(saveCode(), $('saveOut')); saveMsg(ok ? 'Codice copiato: incollalo con «Carica» sull’altro browser o telefono.' : 'Copia il codice qui sopra e incollalo con «Carica» sull’altro browser o telefono.'); };
+let loadReady = null;
+function loadCheck(txt){
+  loadReady = null; $('loadGo').hidden = true; if(!String(txt).trim()){ $('loadMsg').textContent = ''; return; }
+  try{ const r = readCode(txt); loadReady = r; $('loadGo').hidden = false;
+    $('loadMsg').textContent = 'Salvataggio con '+fmtN(r.s.f.length)+' comuni e '+fmt(r.s.t)+' di gioco'+(r.s.g ? ' (partita finita)' : '')+'. Caricandolo sostituisci la partita di adesso ('+fmtN(foundCount)+' comuni).'; }
+  catch(e){ $('loadMsg').textContent = e.message; }
+}
+$('loadOpen').onclick = () => { const o = $('loadBox').hidden; $('loadBox').hidden = !o; $('loadOpen').setAttribute('aria-expanded', o); if(o) $('loadCode').focus(); };
+$('loadCode').oninput = () => loadCheck($('loadCode').value);
+$('loadFile').onchange = () => { const f = $('loadFile').files[0]; if(!f) return; const fr = new FileReader(); fr.onload = () => { $('loadCode').value = ''; loadCheck(fr.result); }; fr.readAsText(f); $('loadFile').value = ''; };
+$('loadGo').onclick = () => {
+  if(!loadReady) return;
+  try{ localStorage.setItem('comuniQuizV1', JSON.stringify(loadReady.s)); if(Object.keys(loadReady.q).length) localStorage.setItem('comuniQuizQuartieri', JSON.stringify(loadReady.q)); else localStorage.removeItem('comuniQuizQuartieri'); }
+  catch(e){ $('loadMsg').textContent = 'Il browser non lascia salvare: prova a uscire dalla navigazione privata.'; return; }
+  running = false; clearInterval(timer); location.reload(); // running = false: pagehide non riscrive la partita vecchia
+};
+// condividi il quiz: menu del sistema dove c'è (telefoni), altrimenti il link copiato
+$('share').onclick = async () => {
+  const url = document.querySelector('link[rel=canonical]').href, text = foundCount && !gaveUp ? 'Ho trovato '+dots(foundCount)+' dei '+dots(N)+' comuni d’Italia sulla mappa. Tu quanti ne conosci?' : 'Quanti dei '+dots(N)+' comuni d’Italia sai trovare sulla mappa?';
+  if(navigator.share){ try{ await navigator.share({ title: 'Quiz dei comuni d’Italia', text, url }); }catch(e){} return; }
+  if(await copyText(text+' '+url)) toast('🔗', 'Link copiato: incollalo dove vuoi per far provare il quiz.'); else prompt('Copia il link del quiz:', url);
+};
 if(window.matchMedia){ const mq = matchMedia('(prefers-color-scheme: dark)'); (mq.addEventListener ? mq.addEventListener('change', draw) : mq.addListener(draw)); }
 // Schede del pannello laterale: Regioni / Traguardi
 // telefono: il pannello è una linguetta in basso; una scheda la apre, la freccia la apre e la chiude
