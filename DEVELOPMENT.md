@@ -55,7 +55,7 @@ scripts/build_data.py regenerates data/map.json from the open data sources
 scripts/build_extra.py         regenerates data/extra.json (ISTAT population 2025, capoluoghi flag, records)
 scripts/build_geo.py           regenerates data/geo.json from data/map.json (stdlib only)
 scripts/build_water.py         regenerates data/water.json from Natural Earth lakes and rivers (stdlib only)
-scripts/build_quartieri.py     regenerates data/quartieri/*.json (Comune di Milano NIL, OpenStreetMap for Roma and Napoli; stdlib only)
+scripts/build_quartieri.py     regenerates data/quartieri/*.json (Comune di Milano NIL, Roma Capitale GeoRoma for Roma, OpenStreetMap for Napoli; stdlib only)
 scripts/build_single_file.py   builds dist/quiz.html (CSS, JS and data inlined)
 scripts/check_istat.py         compares comuni and provinces with the current ISTAT list
 scripts/border_comuni.py       comuni on each foreign border (shapely), writes "confini" in data/groups.json
@@ -99,7 +99,7 @@ python3 scripts/build_water.py      # -> data/water.json; prints lakes, rivers a
 Features are chosen by geometry, not by name: some Natural Earth names are wrong (Maggiore is labelled "Lago di Como"). The page clips the layer to the comuni, so what lies outside Italy never shows.
 Natural Earth is coarse when zoomed in and misses some rivers (Brenta, Tagliamento, Isonzo) and small lakes; a finer source such as OpenStreetMap would need an ODbL credit in the footer.
 
-**Rebuild the quartieri** (stdlib only; downloads the Milano NIL and two Overpass queries into `scripts/cache/quartieri_*` the first time). Run it again after every `build_data.py` (bordering comuni use `map.json` indices):
+**Rebuild the quartieri** (stdlib only; downloads the Milano NIL, the Roma layer of the 2026 deliberation and one Overpass query into `scripts/cache/quartieri_*` the first time). Run it again after every `build_data.py` (bordering comuni use `map.json` indices):
 ```bash
 python3 scripts/build_quartieri.py  # -> data/quartieri/{milano,roma,napoli}.json
 ```
